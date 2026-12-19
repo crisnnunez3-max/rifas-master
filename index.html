@@ -1,303 +1,1540 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RIFAS MASTER | Administración</title>
-<style>
-:root{--green:#16a34a;--dark:#101713;--panel:#18231c;--muted:#9ca3af;--white:#f8fafc;--line:#29372e;--red:#dc5454;--amber:#d99a2b}
-*{box-sizing:border-box}body{margin:0;background:#0c110e;color:var(--white);font:15px Arial,sans-serif}
-header{padding:18px 5%;background:#101713;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
-.brand{font-size:25px;font-weight:900;letter-spacing:1px}.brand span{color:#35d477}
-main{max-width:1400px;margin:25px auto;padding:0 16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
-h1,h2{margin:0 0 14px}h1{font-size:25px}h2{font-size:20px}.muted{color:var(--muted)}label{display:block;margin:12px 0 6px;color:#d1d5db;font-size:13px}
-input,select,button{font:inherit;border-radius:9px;padding:11px;border:1px solid #35443a;background:#0e1711;color:white;width:100%}
-button{background:var(--green);border:0;font-weight:700;cursor:pointer}button.secondary{background:#29372e}button.danger{background:#9e3030}button:disabled{opacity:.5;cursor:not-allowed}
-.row{display:flex;gap:12px;align-items:end}.row>*{flex:1;min-width:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
-.stat{background:#111b14;border:1px solid var(--line);border-radius:12px;padding:15px}.stat b{display:block;font-size:24px;margin-top:7px}.green{color:#35d477}
-.toolbar{display:grid;grid-template-columns:minmax(180px,1fr) 190px 130px;gap:10px;margin:15px 0}
-.hidden{display:none!important}.error{color:#ff8b8b;margin-top:10px;white-space:pre-wrap}.notice{padding:11px;border-radius:9px;background:#2b2414;color:#f5d58a;margin:10px 0;font-size:13px}
-#login{max-width:420px;margin:8vh auto}.selection-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#111b14;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
-.selection-bar strong{color:#35d477}.selection-actions{display:flex;gap:8px}.selection-actions button{width:auto;padding:9px 12px}
-.number-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-height:580px;overflow:auto;padding:3px}
-.num{padding:9px 2px;border:1px solid #35443a;background:#0e1711;border-radius:7px;font-size:12px;font-weight:700;color:#e5e7eb}
-.num.available{background:#142019}.num.pending{background:#704c13;border:1px solid #a87920}.num.paid{background:#14532d;border:1px solid #21864b}
-.num.selected{outline:2px solid #fff;outline-offset:1px;background:#2563eb;border-color:#60a5fa}
-.legend{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;color:#cbd5e1;font-size:12px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}th{color:#aab7ae;font-size:12px;text-transform:uppercase}
-.pill{padding:5px 8px;border-radius:20px;font-size:12px;background:#29372e}.pill.paid{background:#14532d}.pill.pending{background:#704c13}
-.actions{display:flex;gap:7px}.actions button{width:auto;padding:8px 10px;font-size:12px}
-@media(max-width:850px){.number-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){header{padding:14px}.brand{font-size:20px}main{padding:0 10px}.panel{padding:13px}.number-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.num{padding:10px 1px;font-size:11px}.toolbar{grid-template-columns:1fr}.row{display:block}.row>*{margin-bottom:8px}.stats{gap:7px}.stat{padding:11px}.stat b{font-size:20px}.selection-actions{width:100%}.selection-actions button{flex:1}}
 
-/* RIFAS MASTER · edición verde y blanco */
-:root{--green:#27e779;--dark:#080e0b;--panel:#111c16;--muted:#a6b6ac;--line:#294334}
-body{background:radial-gradient(ellipse at 85% 0%,#123c25 0%,#0b140e 36%,#080e0b 75%);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5}
-header{background:rgba(10,20,14,.95);padding:24px 5%}.brand{font-size:clamp(25px,3vw,37px);font-weight:900;letter-spacing:-1.5px}.brand span,.green{color:#27e779}
-main{max-width:1440px}h1{font-size:clamp(32px,4vw,58px);letter-spacing:-2px;font-weight:900;line-height:1.08}h2{font-size:23px;letter-spacing:-.6px;font-weight:850}
-.panel{background:linear-gradient(145deg,#15251a,#0e1712);border:1px solid #294334;border-radius:20px;box-shadow:0 10px 32px #0002}
-.stat{background:linear-gradient(135deg,#14281b,#0c1810);border-color:#2a4835;border-radius:17px}.stat b{font-size:clamp(24px,3vw,36px)}
-button{background:#27e779;color:#06170c;border-radius:10px;transition:filter .15s,transform .15s}button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled){transform:scale(.98)}button.secondary{background:#25382b;color:#f3fff7}button.danger{background:#8f3333;color:white}
-input,select{background:#0b1710;border-color:#385240}input:focus,select:focus{outline:2px solid #27e779;outline-offset:1px}
-.num.paid{background:#145a30}.num.selected{background:#14763e;border-color:#48f99a;outline-color:#f3fff7}
-.wa-btn{background:#1fc866!important;color:#07190e!important;white-space:nowrap}
-.actions{flex-wrap:wrap}.actions button{font-size:12px}.notice{background:#17291b;color:#b5f6c8}
-@media(max-width:560px){h1{letter-spacing:-1px}.brand{font-size:25px}.actions{min-width:180px}}
+<style>
+:root {
+  --green:#16a34a;
+  --panel:#18231c;
+  --line:#29372e;
+  --white:#f8fafc;
+  --muted:#9ca3af;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:#0c110e;
+  color:var(--white);
+  font:15px Arial,sans-serif;
+}
+
+header{
+  padding:18px 5%;
+  background:#101713;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+.brand{
+  font-size:25px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.brand span,.green{color:#35d477}
+.amber{color:#f7c36b}
+.muted{color:var(--muted)}
+
+main{
+  max-width:1400px;
+  margin:25px auto;
+  padding:0 16px;
+}
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:20px;
+  margin-bottom:16px;
+}
+
+h1,h2{margin:0 0 14px}
+h1{font-size:25px}
+h2{font-size:20px}
+
+label{
+  display:block;
+  margin:12px 0 6px;
+  color:#d1d5db;
+  font-size:13px;
+}
+
+input,select,button{
+  font:inherit;
+  border-radius:9px;
+  padding:11px;
+  border:1px solid #35443a;
+  background:#0e1711;
+  color:white;
+  width:100%;
+}
+
+button{
+  background:var(--green);
+  border:0;
+  font-weight:700;
+  cursor:pointer;
+}
+
+button.secondary{background:#29372e}
+button.danger{background:#9e3030}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+.row{
+  display:flex;
+  gap:12px;
+  align-items:end;
+}
+
+.row>*{flex:1;min-width:0}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin:18px 0;
+}
+
+.stat{
+  background:#111b14;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:15px;
+}
+
+.stat b{
+  display:block;
+  font-size:24px;
+  margin-top:7px;
+}
+
+.toolbar{
+  display:grid;
+  grid-template-columns:minmax(180px,1fr) 190px 130px;
+  gap:10px;
+  margin:15px 0;
+}
+
+.hidden,[hidden]{display:none!important}
+
+.error{
+  color:#ff8b8b;
+  margin-top:10px;
+  white-space:pre-wrap;
+}
+
+.error:empty{display:none}
+
+.notice{
+  padding:11px;
+  border-radius:9px;
+  background:#2b2414;
+  color:#f5d58a;
+  margin:10px 0;
+}
+
+#login{max-width:420px;margin:8vh auto}
+
+.selection-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  background:#111b14;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px;
+  margin:12px 0;
+}
+
+.selection-bar strong{color:#35d477}
+
+.number-grid{
+  display:grid;
+  grid-template-columns:repeat(10,minmax(0,1fr));
+  gap:6px;
+  max-height:580px;
+  overflow:auto;
+  padding:3px;
+}
+
+.num{
+  padding:9px 2px;
+  border:1px solid #35443a;
+  background:#0e1711;
+  border-radius:7px;
+  font-size:12px;
+  font-weight:700;
+  color:#e5e7eb;
+}
+
+.num.available{background:#142019}
+
+.num.pending{
+  background:#704c13;
+  border-color:#a87920;
+}
+
+.num.paid{
+  background:#14532d;
+  border-color:#21864b;
+}
+
+.num.selected{
+  outline:2px solid white;
+  background:#2563eb;
+}
+
+.legend{
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+  margin:10px 0;
+  color:#cbd5e1;
+  font-size:12px;
+}
+
+.dot{
+  display:inline-block;
+  width:10px;
+  height:10px;
+  border-radius:3px;
+  margin-right:5px;
+}
+
+table{width:100%;border-collapse:collapse}
+
+th,td{
+  text-align:left;
+  padding:11px 8px;
+  border-bottom:1px solid var(--line);
+}
+
+th{
+  color:#aab7ae;
+  font-size:12px;
+  text-transform:uppercase;
+}
+
+a{color:#35d477}
+
+.pill{
+  padding:5px 8px;
+  border-radius:20px;
+  font-size:12px;
+}
+
+.pill.paid{background:#14532d}
+.pill.pending{background:#704c13}
+
+.actions{display:flex;gap:7px}
+
+.actions button{
+  width:auto;
+  padding:8px 10px;
+  font-size:12px;
+}
+
+#dashboardTop{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  margin-bottom:16px;
+}
+
+.header-actions{
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+
+.header-actions button{
+  width:auto;
+  white-space:nowrap;
+}
+
+.gear-button{
+  background:#25382b;
+  border:1px solid #477254;
+}
+
+.summary-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.summary-heading button{width:auto}
+
+.progress-track{
+  height:10px;
+  border-radius:99px;
+  overflow:hidden;
+  background:#0b140e;
+}
+
+.progress-fill{
+  height:100%;
+  width:0;
+  background:#36cf75;
+  transition:width .2s;
+}
+
+.winner-panel{border-color:#327c53}
+
+.winner-result{
+  background:#102a1a;
+  border:1px solid #327c53;
+  border-radius:12px;
+  padding:15px;
+  margin-top:14px;
+}
+
+.winner-result strong{
+  font-size:30px;
+  color:#43df89;
+}
+
+@media(max-width:850px){
+  .number-grid{
+    grid-template-columns:repeat(7,minmax(0,1fr));
+  }
+  .stats{
+    grid-template-columns:repeat(2,1fr);
+  }
+}
+
+@media(max-width:560px){
+  header{padding:14px}
+  .brand{font-size:20px}
+  main{padding:0 10px}
+  .panel{padding:13px}
+  .number-grid{
+    grid-template-columns:repeat(5,minmax(0,1fr));
+  }
+  .toolbar{grid-template-columns:1fr}
+  .row{display:block}
+  .row>*{margin-bottom:8px}
+  .stat{padding:11px}
+  .stat b{font-size:18px}
+  #dashboardTop{
+    flex-direction:column;
+    align-items:stretch;
+  }
+  .header-actions button{flex:1}
+}
 </style>
 </head>
+
 <body>
-<header><div class="brand">RIFAS <span>MASTER</span></div><div class="muted">ADMINISTRACIÓN PRIVADA</div></header>
+
+<header>
+  <div class="brand">RIFAS <span>MASTER</span></div>
+  <div class="muted">ADMINISTRACIÓN PRIVADA</div>
+</header>
+
 <main>
+
 <section id="login" class="panel">
-<h1>Iniciar sesión</h1><p class="muted">Acceso exclusivo del administrador.</p>
-<form id="loginForm">
-<label>Correo electrónico</label><input id="email" type="email" autocomplete="username" required>
-<label>Contraseña</label><input id="password" type="password" autocomplete="current-password" required>
-<button style="margin-top:16px">Entrar</button>
-</form><div id="loginError" class="error"></div>
+
+  <h1>Iniciar sesión</h1>
+
+  <form id="loginForm">
+    <label>Correo electrónico</label>
+    <input id="email" type="email" autocomplete="username" required>
+
+    <label>Contraseña</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+
+    <button style="margin-top:16px">Entrar</button>
+  </form>
+
+  <div id="loginError" class="error"></div>
+
 </section>
+
 <section id="app" class="hidden">
-<div class="row" style="justify-content:space-between;align-items:center">
-<div><h1>Panel de control</h1><div class="muted">5,001 números · 0000 al 5000 · RD$100 por número</div></div>
-<button id="logout" class="secondary" style="max-width:150px">Cerrar sesión</button>
-</div>
-<div class="stats">
-<div class="stat"><span class="muted">Números totales</span><b>5,001</b></div>
-<div class="stat"><span class="muted">Registrados</span><b id="registered">0</b></div>
-<div class="stat"><span class="muted">Pagados</span><b id="paidCount" class="green">0</b></div>
-<div class="stat"><span class="muted">Recaudado</span><b id="collected" class="green">RD$0</b></div>
-</div>
-<section class="panel">
-<h2>Registrar comprador</h2>
-<p class="muted">Selecciona uno o varios números en la cuadrícula. Escribe el nombre y el teléfono una sola vez.</p>
-<div class="selection-bar"><div>Seleccionados: <strong id="selectedCount">0</strong> <span class="muted" id="selectedList"></span></div>
-<div class="selection-actions"><button id="clearSelection" class="secondary" type="button">Limpiar selección</button></div></div>
-<form id="ticketForm">
-<div class="row">
-<div><label>Nombre del comprador</label><input id="buyer" required maxlength="100" placeholder="Nombre completo"></div>
-<div><label>Teléfono</label><input id="phone" required maxlength="30" placeholder="809..."></div>
-<div><label>Estado del pago</label><select id="payment"><option value="paid" selected>Pagado</option><option value="pending">Pendiente</option></select></div>
-</div>
-<div class="row" style="margin-top:10px"><button id="saveTicket" type="submit">Guardar números seleccionados</button></div>
-<div id="formError" class="error"></div>
-</form>
-</section>
-<section class="panel">
-<h2>Cuadrícula de números</h2>
-<div class="legend"><span><i class="dot" style="background:#142019;border:1px solid #647067"></i>Disponible</span><span><i class="dot" style="background:#704c13"></i>Pendiente</span><span><i class="dot" style="background:#14532d"></i>Pagado</span><span><i class="dot" style="background:#2563eb"></i>Seleccionado</span></div>
-<div class="toolbar">
-<input id="gridSearch" inputmode="numeric" placeholder="Buscar número (ej. 25 o 0025)">
-<select id="gridFilter"><option value="all">Todos los números</option><option value="available">Disponibles</option><option value="pending">Pendientes</option><option value="paid">Pagados</option></select>
-<button id="showAll" class="secondary" type="button">Mostrar todos</button>
-</div>
-<div id="numberGrid" class="number-grid" aria-label="Cuadrícula de números"></div>
-<p id="gridMessage" class="muted">Toca los números disponibles para seleccionarlos.</p>
-</section>
-<section class="panel">
-<h2>Registros de compradores</h2><p class="muted">Pulsa WhatsApp para abrir el chat del comprador con su mensaje listo para enviar.</p>
-<div class="toolbar">
-<input id="search" placeholder="Buscar número, comprador o teléfono">
-<select id="filter"><option value="all">Todos</option><option value="paid">Pagados</option><option value="pending">Pendientes</option></select>
-<button id="refresh" class="secondary" type="button">Actualizar</button>
-</div>
-<div style="overflow-x:auto"><table><thead><tr><th>Comprador</th><th>Números</th><th>Teléfono</th><th>Pago</th><th>Acciones</th></tr></thead><tbody id="tickets"></tbody></table></div>
-<p id="empty" class="muted">Cargando registros...</p>
-<div id="editOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="editTitle" style="position:fixed;inset:0;background:#000b;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px">
- <form id="editForm" class="panel" style="width:min(100%,480px);max-height:90vh;overflow:auto;margin:0">
-  <h2 id="editTitle">Editar participante</h2>
-  <label for="editNumbersInput">Números del participante (separados por comas)</label><input id="editNumbersInput" required placeholder="0200, 0299" inputmode="text"><p class="muted">Puedes agregar o quitar números. Solo se permiten números disponibles entre 0000 y 5000.</p>
-  <label for="editName">Nombre</label><input id="editName" required maxlength="100">
-  <label for="editPhone">Teléfono / WhatsApp</label><input id="editPhone" required maxlength="30">
-  <label for="editStatus">Estado de pago de todos sus números</label><select id="editStatus"><option value="paid">Pagado</option><option value="pending">Pendiente</option><option value="keep">Conservar estados actuales</option></select>
-  <p class="muted">Los cambios se guardan juntos en Supabase para evitar registros incompletos.</p>
-  <div class="actions" style="margin-top:16px"><button type="submit">Guardar cambios</button><button id="cancelEdit" class="secondary" type="button">Cancelar</button></div>
-  <div id="editError" class="error" role="alert"></div>
- </form>
-</div>
-</section>
+
+  <div id="dashboardTop">
+
+    <div>
+      <h1>Panel de control</h1>
+      <div class="muted">3,100 números · 0000 al 3099</div>
+    </div>
+
+    <div class="header-actions">
+      <button id="settingsToggle" class="gear-button">
+        ⚙ Ajustes
+      </button>
+
+      <button id="logout" class="secondary">
+        Cerrar sesión
+      </button>
+    </div>
+
+  </div>
+
+  <!-- AJUSTES Y ESTADÍSTICAS -->
+
+  <section id="settingsPanel" class="panel" hidden>
+
+    <div class="summary-heading">
+      <h2>Resumen de la rifa</h2>
+      <button id="closeSettings" class="secondary">Cerrar</button>
+    </div>
+
+    <p id="summaryStatus" class="muted">Esperando registros...</p>
+
+    <div class="stats">
+
+      <div class="stat">
+        <span class="muted">Números totales</span>
+        <b>3,100</b>
+      </div>
+
+      <div class="stat">
+        <span class="muted">Números jugados</span>
+        <b id="registered">—</b>
+      </div>
+
+      <div class="stat">
+        <span class="muted">Disponibles</span>
+        <b id="availableCount">—</b>
+      </div>
+
+      <div class="stat">
+        <span class="muted">Pagados</span>
+        <b id="paidCount" class="green">—</b>
+      </div>
+
+      <div class="stat">
+        <span class="muted">Pendientes de pago</span>
+        <b id="pendingCount" class="amber">—</b>
+      </div>
+
+      <div class="stat">
+        <span class="muted">Dinero cobrado</span>
+        <b id="collected" class="green">—</b>
+      </div>
+
+      <div class="stat">
+        <span class="muted">Dinero por cobrar</span>
+        <b id="pendingMoney" class="amber">—</b>
+      </div>
+
+      <div class="stat">
+        <span class="muted">Dinero total de números jugados</span>
+        <b id="totalMoney">—</b>
+      </div>
+
+    </div>
+
+    <div class="progress-track">
+      <div id="soldProgressFill" class="progress-fill"></div>
+    </div>
+
+    <p id="soldProgressLabel" class="muted"></p>
+
+    <p class="muted">
+      Los montos corresponden a los precios registrados, no a ganancias netas.
+    </p>
+
+  </section>
+
+  <div id="legacyNotice" class="notice" hidden></div>
+
+  <!-- GANADORES -->
+
+  <section class="panel winner-panel">
+
+    <h2>Premios de la rifa</h2>
+
+    <button id="showWinners" type="button">
+      Ver ganadores
+    </button>
+
+    <div id="winnerResult" class="winner-result" hidden></div>
+
+    <details id="winnerAdmin" style="margin-top:16px">
+
+      <summary style="cursor:pointer;color:#aab7ae">
+        Registrar resultados confirmados (administración)
+      </summary>
+
+      <p class="muted">
+        Registra los ganadores confirmados según las reglas de la rifa.
+        Esta opción no realiza un sorteo aleatorio.
+      </p>
+
+      <form id="winnerForm">
+
+        <div class="row">
+
+          <div>
+            <label>Primer premio</label>
+            <input id="winnerNumber1"
+              inputmode="numeric"
+              maxlength="4"
+              pattern="[0-9]{1,4}"
+              placeholder="0000–3099" required>
+          </div>
+
+          <div>
+            <label>Segundo premio</label>
+            <input id="winnerNumber2"
+              inputmode="numeric"
+              maxlength="4"
+              pattern="[0-9]{1,4}"
+              placeholder="0000–3099" required>
+          </div>
+
+          <div>
+            <label>Tercer premio</label>
+            <input id="winnerNumber3"
+              inputmode="numeric"
+              maxlength="4"
+              pattern="[0-9]{1,4}"
+              placeholder="0000–3099" required>
+          </div>
+
+        </div>
+
+        <button id="winnerSave" style="margin-top:12px" disabled>
+          Guardar resultados
+        </button>
+
+      </form>
+
+      <div id="winnerError" class="error"></div>
+
+      <p class="muted">
+        Los resultados se guardan en este navegador;
+        no se sincronizan con Supabase.
+      </p>
+
+    </details>
+
+  </section>
+
+  <!-- REGISTRAR COMPRADOR -->
+
+  <section class="panel">
+
+    <h2>Registrar comprador</h2>
+
+    <div class="selection-bar">
+
+      <div>
+        Seleccionados:
+        <strong id="selectedCount">0</strong>
+        <span id="selectedList" class="muted"></span>
+      </div>
+
+      <button id="clearSelection"
+        class="secondary" style="width:auto">
+        Limpiar selección
+      </button>
+
+    </div>
+
+    <form id="ticketForm">
+
+      <div class="row">
+
+        <div>
+          <label>Nombre del comprador</label>
+          <input id="buyer" maxlength="100" required>
+        </div>
+
+        <div>
+          <label>Teléfono</label>
+          <input id="phone" maxlength="30" required>
+        </div>
+
+        <div>
+          <label>Estado del pago</label>
+
+          <select id="payment">
+            <option value="paid">Pagado</option>
+            <option value="pending">Pendiente</option>
+          </select>
+        </div>
+
+      </div>
+
+      <button id="saveTicket" style="margin-top:12px" disabled>
+        Guardar números seleccionados
+      </button>
+
+      <div id="formError" class="error"></div>
+
+    </form>
+
+  </section>
+
+  <!-- CUADRÍCULA -->
+
+  <section class="panel">
+
+    <h2>Cuadrícula de números</h2>
+
+    <div class="legend">
+
+      <span>
+        <i class="dot" style="background:#142019;border:1px solid #647067"></i>
+        Disponible
+      </span>
+
+      <span>
+        <i class="dot" style="background:#704c13"></i>
+        Pendiente
+      </span>
+
+      <span>
+        <i class="dot" style="background:#14532d"></i>
+        Pagado
+      </span>
+
+      <span>
+        <i class="dot" style="background:#2563eb"></i>
+        Seleccionado
+      </span>
+
+    </div>
+
+    <div class="toolbar">
+
+      <input id="gridSearch"
+        inputmode="numeric"
+        placeholder="Buscar número">
+
+      <select id="gridFilter">
+        <option value="all">Todos los números</option>
+        <option value="available">Disponibles</option>
+        <option value="pending">Pendientes</option>
+        <option value="paid">Pagados</option>
+      </select>
+
+      <button id="showAll" class="secondary">
+        Mostrar todos
+      </button>
+
+    </div>
+
+    <div id="numberGrid" class="number-grid"></div>
+
+    <p id="gridMessage" class="muted">
+      Toca los números disponibles para seleccionarlos.
+    </p>
+
+  </section>
+
+  <!-- COMPRADORES -->
+
+  <section class="panel">
+
+    <h2>Registros de compradores</h2>
+
+    <div class="toolbar">
+
+      <input id="search"
+        placeholder="Buscar nombre, número o teléfono">
+
+      <select id="filter">
+        <option value="all">Todos</option>
+        <option value="paid">Pagados</option>
+        <option value="pending">Pendientes</option>
+      </select>
+
+      <button id="refresh" class="secondary">
+        Actualizar
+      </button>
+
+    </div>
+
+    <div style="overflow-x:auto">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Número</th>
+            <th>Comprador</th>
+            <th>Teléfono</th>
+            <th>Pago</th>
+            <th>WhatsApp</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody id="tickets"></tbody>
+
+      </table>
+
+    </div>
+
+    <p id="empty" class="muted">Cargando registros...</p>
+
+  </section>
+
 </section>
 </main>
-<script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const SUPABASE_URL = 'https://zxyjxmwtdcucfdmwpivd.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_VDaAp3nEs9poNJlvKtsQyg_nhPqFDn3';
-const loginView=document.querySelector('#login'), app=document.querySelector('#app');
-const loginError=document.querySelector('#loginError'), formError=document.querySelector('#formError');
-let db=null, rows=[], selected=new Set();
-const money=n=>'RD$'+Number(n).toLocaleString('es-DO');
-const pad=n=>String(n).padStart(4,'0');
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function showApp(on){loginView.classList.toggle('hidden',on);app.classList.toggle('hidden',!on)}
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+<script>
+
+const SUPABASE_URL =
+  'https://zxyjxmwtdcucfdmwpivd.supabase.co';
+
+const SUPABASE_ANON_KEY =
+  'sb_publishable_VDaAp3nEs9poNJlvKtsQyg_nhPqFDn3';
+
+const MAX_NUMBER = 3099;
+
+const WINNER_KEY = 'rifas_master_manual_winners_v2';
+
+const PRIZES = [
+  'Primer premio',
+  'Segundo premio',
+  'Tercer premio'
+];
+
+const $ = id => document.getElementById(id);
+
+let db = null;
+let rows = [];
+let selected = new Set();
+let rowsLoaded = false;
+let loadGeneration = 0;
+
+const pad = n => String(n).padStart(4,'0');
+
+const validNumber = n =>
+  Number.isInteger(n) && n >= 0 && n <= MAX_NUMBER;
+
+const money = n =>
+  'RD$' + Number(n).toLocaleString('es-DO');
+
+const esc = s =>
+  String(s ?? '').replace(/[&<>"']/g,c=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+
+// AJUSTES
+
+$('settingsToggle').onclick = () => {
+  $('settingsPanel').hidden =
+    !$('settingsPanel').hidden;
+};
+
+$('closeSettings').onclick = () => {
+  $('settingsPanel').hidden = true;
+};
+
+// INICIAR SESIÓN
+
+function showApp(on){
+
+  $('login').classList.toggle('hidden',on);
+  $('app').classList.toggle('hidden',!on);
+
+  if(!on){
+
+    loadGeneration++;
+    rows = [];
+    rowsLoaded = false;
+    selected.clear();
+
+    $('settingsPanel').hidden = true;
+    $('winnerResult').hidden = true;
+    $('winnerAdmin').open = false;
+    $('showWinners').textContent = 'Ver ganadores';
+    $('winnerSave').disabled = true;
+
+    updateSelectionInfo();
+  }
+}
+
 async function start(){
- try{
-  db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-  const {data:{session},error}=await db.auth.getSession();
-  if(error)throw error;
-  showApp(!!session);
-  if(session)await loadRows();
-  db.auth.onAuthStateChange(async(_event,session)=>{showApp(!!session);if(session)await loadRows()});
- }catch(e){loginError.textContent='No se pudo iniciar la conexión: '+e.message}
+
+  try{
+
+    if(!window.supabase){
+      throw new Error('Comprueba tu conexión a internet.');
+    }
+
+    db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+
+    const {data:{session},error} =
+      await db.auth.getSession();
+
+    if(error) throw error;
+
+    showApp(!!session);
+
+    if(session) await loadRows();
+
+    db.auth.onAuthStateChange((_event,session)=>{
+
+      showApp(!!session);
+
+      if(session){
+        setTimeout(()=>{
+          if(!$('app').classList.contains('hidden')){
+            loadRows();
+          }
+        },0);
+      }
+
+    });
+
+  }catch(error){
+
+    $('loginError').textContent =
+      'Error de conexión: ' + error.message;
+
+  }
+
 }
-document.querySelector('#loginForm').addEventListener('submit',async e=>{
- e.preventDefault();loginError.textContent='';
- if(!db)await start();
- if(!db)return;
- const {error}=await db.auth.signInWithPassword({email:document.querySelector('#email').value.trim(),password:document.querySelector('#password').value});
- if(error)loginError.textContent=error.message;
-});
-document.querySelector('#logout').onclick=async()=>{await db.auth.signOut();showApp(false)};
-function statusOf(n){const r=rows.find(x=>Number(x.number)===n);return r?.payment_status||'available'}
-function updateSelectionInfo(){
- document.querySelector('#selectedCount').textContent=selected.size;
- document.querySelector('#selectedList').textContent=selected.size?' · '+[...selected].sort((a,b)=>a-b).map(pad).join(', '):'';
- document.querySelector('#saveTicket').disabled=selected.size===0;
-}
-function renderGrid(){
- const q=document.querySelector('#gridSearch').value.trim();
- const f=document.querySelector('#gridFilter').value;
- const grid=document.querySelector('#numberGrid');
- let nums=[];
- if(q!==''){
-  const n=Number(q);
-  if(Number.isInteger(n)&&n>=0&&n<=5000)nums=[n];
- }else{
-  for(let n=0;n<=5000;n++){const st=statusOf(n);if(f==='all'||(f==='available'&&st==='available')||st===f)nums.push(n)}
- }
- grid.innerHTML=nums.map(n=>{
-  const st=statusOf(n),cl=selected.has(n)?'selected':st;
-  const label=st==='available'?'Disponible':st==='paid'?'Pagado':'Pendiente';
-  return `<button type="button" class="num ${cl}" data-number="${n}" aria-label="Número ${pad(n)}: ${label}" title="${label}">${pad(n)}</button>`;
- }).join('');
- grid.querySelectorAll('[data-number]').forEach(b=>b.addEventListener('click',()=>{
-  const n=Number(b.dataset.number);
-  if(statusOf(n)!=='available'&&!selected.has(n)){document.querySelector('#gridMessage').textContent='Ese número ya está registrado.';return}
-  if(selected.has(n))selected.delete(n);else selected.add(n);
-  updateSelectionInfo();renderGrid();
- }));
- document.querySelector('#gridMessage').textContent=q&&nums.length===0?'No se encontró ese número.':'Toca los números disponibles para seleccionarlos.';
-}
+
+$('loginForm').onsubmit = async e => {
+
+  e.preventDefault();
+
+  $('loginError').textContent = '';
+
+  if(!db) await start();
+  if(!db) return;
+
+  const {error} = await db.auth.signInWithPassword({
+    email:$('email').value.trim(),
+    password:$('password').value
+  });
+
+  if(error){
+    $('loginError').textContent = error.message;
+  }
+
+};
+
+$('logout').onclick = async () => {
+
+  const {error} = await db.auth.signOut();
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  showApp(false);
+
+};
+
+// CARGAR COMPRADORES
+
 async function loadRows(){
- const {data,error}=await db.from('tickets').select('*').order('number');
- if(error){formError.textContent=error.message;return}
- rows=data||[];
- render();renderGrid();
+
+  const generation = ++loadGeneration;
+
+  rowsLoaded = false;
+
+  updateSelectionInfo();
+
+  $('winnerSave').disabled = true;
+  $('summaryStatus').textContent = 'Actualizando registros...';
+
+  const data = [];
+
+  for(let offset=0;;offset+=500){
+
+    const {data:page,error} = await db
+      .from('tickets')
+      .select('*')
+      .order('number')
+      .range(offset,offset+499);
+
+    if(generation !== loadGeneration) return;
+
+    if(error){
+
+      $('formError').textContent =
+        'Error cargando compradores: '+error.message;
+
+      $('summaryStatus').textContent =
+        'No se pudieron actualizar los datos.';
+
+      return;
+    }
+
+    data.push(...(page||[]));
+
+    if(!page || page.length<500) break;
+
+  }
+
+  const legacy = data.filter(
+    r=>Number(r.number)>MAX_NUMBER
+  ).length;
+
+  $('legacyNotice').hidden = !legacy;
+
+  $('legacyNotice').textContent = legacy
+    ? 'Hay '+legacy+' registros anteriores fuera del rango activo. Se conservan en Supabase.'
+    : '';
+
+  rows = data
+    .filter(r=>validNumber(Number(r.number)))
+    .map(r=>({
+      number:Number(r.number),
+      buyer_name:r.buyer_name,
+      phone:r.phone,
+      payment_status:
+        ['paid','pagado'].includes(
+          String(r.payment_status).toLowerCase()
+        ) ? 'paid' : 'pending',
+      price:Number(r.price ?? 100),
+      created_at:r.created_at
+    }));
+
+  rowsLoaded = true;
+
+  updateSelectionInfo();
+
+  $('winnerSave').disabled = false;
+
+  render();
+  renderGrid();
+  showWinner();
+
 }
-document.querySelector('#ticketForm').addEventListener('submit',async e=>{
- e.preventDefault();formError.textContent='';
- const numbers=[...selected].sort((a,b)=>a-b);
- if(!numbers.length){formError.textContent='Selecciona al menos un número en la cuadrícula.';return}
- const buyer=document.querySelector('#buyer').value.trim(),phone=document.querySelector('#phone').value.trim();
- if(!buyer||!phone){formError.textContent='Completa el nombre y el teléfono.';return}
- const occupied=numbers.filter(n=>statusOf(n)!=='available');
- if(occupied.length){formError.textContent='Estos números ya no están disponibles: '+occupied.map(pad).join(', ');return}
- const payment_status=document.querySelector('#payment').value;
- const payload=numbers.map(number=>({number,buyer_name:buyer,phone,payment_status,price:100}));
- document.querySelector('#saveTicket').disabled=true;
- const {error}=await db.from('tickets').insert(payload);
- if(error){formError.textContent=error.code==='23505'?'Uno o más números ya fueron registrados. Actualiza la cuadrícula e inténtalo de nuevo.':error.message;document.querySelector('#saveTicket').disabled=false;return}
- e.target.reset();document.querySelector('#payment').value='paid';selected.clear();updateSelectionInfo();formError.textContent='¡Números registrados correctamente!';await loadRows();
-});
-// Agrupa por nombre y teléfono: no cambia los registros originales de Supabase.
-const groupKey=r=>String(r.buyer_name||'').trim().toLocaleLowerCase('es')+'|'+String(r.phone||'').replace(/\D/g,'');
-function groups(){
- const map=new Map();
- for(const r of rows){const key=groupKey(r);if(!map.has(key))map.set(key,{key,name:r.buyer_name,phone:r.phone,items:[]});map.get(key).items.push(r)}
- return [...map.values()].map(g=>({...g,items:g.items.sort((a,b)=>Number(a.number)-Number(b.number))}));
-}
+
+// ESTADÍSTICAS
+
 function render(){
- const q=document.querySelector('#search').value.trim().toLocaleLowerCase('es'),f=document.querySelector('#filter').value;
- const paid=rows.filter(r=>r.payment_status==='paid').length;
- document.querySelector('#registered').textContent=rows.length.toLocaleString('es-DO');
- document.querySelector('#paidCount').textContent=paid.toLocaleString('es-DO');
- document.querySelector('#collected').textContent=money(rows.filter(r=>r.payment_status==='paid').reduce((sum,r)=>sum+Number(r.price??100),0));
- const list=groups().filter(g=>{
-  const match=[g.name,g.phone,...g.items.flatMap(r=>[r.number,pad(Number(r.number))])].some(v=>String(v??'').toLocaleLowerCase('es').includes(q));
-  return match&&(f==='all'||g.items.some(r=>r.payment_status===f));
- });
- document.querySelector('#tickets').innerHTML=list.map((g,i)=>{
-  const status=g.items.every(r=>r.payment_status==='paid')?'Pagado':g.items.every(r=>r.payment_status==='pending')?'Pendiente':'Mixto';
-  const cls=status==='Pagado'?'paid':status==='Pendiente'?'pending':'';
-  return `<tr><td><b>${esc(g.name)}</b></td><td style="max-width:300px;line-height:1.8">${g.items.map(r=>`<span style="display:inline-block;margin-right:7px">${pad(Number(r.number))}</span>`).join('')}</td><td>${esc(g.phone)}</td><td><span class="pill ${cls}">${status}</span></td><td><div class="actions" style="flex-wrap:wrap"><button class="secondary" data-edit="${i}" type="button">Editar</button><button class="wa-btn" data-whatsapp="${i}" type="button">WhatsApp ↗</button><button class="danger" data-remove="${i}" type="button">Eliminar</button></div></td></tr>`;
- }).join('');
- document.querySelector('#empty').textContent=list.length?'':'No hay registros para mostrar.';
- document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEdit(list[Number(b.dataset.edit)]));
- document.querySelectorAll('[data-whatsapp]').forEach(b=>b.onclick=()=>openWhatsApp(list[Number(b.dataset.whatsapp)]));
- document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>removeParticipant(list[Number(b.dataset.remove)],b));
+
+  const paidRows = rows.filter(
+    r=>r.payment_status==='paid'
+  );
+
+  const pendingRows = rows.filter(
+    r=>r.payment_status!=='paid'
+  );
+
+  const total = MAX_NUMBER+1;
+  const jugados = rows.length;
+
+  const porcentaje = jugados/total*100;
+
+  const sum = list => list.reduce(
+    (n,r)=>n+Number(r.price??100),0
+  );
+
+  $('registered').textContent = jugados;
+
+  $('availableCount').textContent =
+    total-jugados;
+
+  $('paidCount').textContent =
+    paidRows.length;
+
+  $('pendingCount').textContent =
+    pendingRows.length;
+
+  $('collected').textContent =
+    money(sum(paidRows));
+
+  $('pendingMoney').textContent =
+    money(sum(pendingRows));
+
+  $('totalMoney').textContent =
+    money(sum(rows));
+
+  $('soldProgressFill').style.width =
+    porcentaje+'%';
+
+  $('soldProgressLabel').textContent =
+    porcentaje.toFixed(1)+'% de los números jugados';
+
+  $('summaryStatus').textContent = rowsLoaded
+    ? 'Datos actualizados desde Supabase.'
+    : 'Datos pendientes de actualizar.';
+
+  const q = $('search').value.toLowerCase();
+
+  const f = $('filter').value;
+
+  const list = rows.filter(r=>{
+
+    const match = [
+      r.number,
+      pad(r.number),
+      r.buyer_name,
+      r.phone
+    ].some(v=>
+      String(v??'').toLowerCase().includes(q)
+    );
+
+    return match &&
+      (f==='all'||r.payment_status===f);
+
+  });
+
+  $('tickets').innerHTML = list.map(r=>{
+
+    const estado = r.payment_status==='paid'
+      ? 'Pagado'
+      : 'Pendiente';
+
+    const whatsapp = String(r.phone??'')
+      .replace(/\D/g,'');
+
+    const mensaje = encodeURIComponent(
+      'Hola '+r.buyer_name+
+      ', tu número de Rifas Master es: '+
+      pad(r.number)+'. Estado: '+estado+'.'
+    );
+
+    return `
+      <tr>
+        <td><b>${pad(r.number)}</b></td>
+        <td>${esc(r.buyer_name)}</td>
+        <td>${esc(r.phone)}</td>
+        <td>
+          <span class="pill ${r.payment_status}">
+            ${estado}
+          </span>
+        </td>
+
+        <td>
+          <a target="_blank"
+             rel="noopener"
+             href="https://wa.me/${whatsapp}?text=${mensaje}">
+             Enviar
+          </a>
+        </td>
+
+        <td>
+          <div class="actions">
+            <button class="secondary"
+              data-toggle="${r.number}">
+              ${r.payment_status==='paid'?'Pendiente':'Pagado'}
+            </button>
+
+            <button class="danger"
+              data-delete="${r.number}">
+              Borrar
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
+
+  }).join('');
+
+  $('empty').textContent = list.length
+    ? ''
+    : 'No hay registros para mostrar.';
+
+  document.querySelectorAll('[data-toggle]')
+    .forEach(b=>{
+      b.onclick=()=>togglePayment(
+        Number(b.dataset.toggle)
+      );
+    });
+
+  document.querySelectorAll('[data-delete]')
+    .forEach(b=>{
+      b.onclick=()=>deleteTicket(
+        Number(b.dataset.delete)
+      );
+    });
+
 }
-async function removeParticipant(g,button){
- if(!db||!g||!g.items.length)return;
- const numbers=g.items.map(r=>Number(r.number));
- const message=`¿Seguro que deseas eliminar a ${g.name} y todos sus ${numbers.length} números (${numbers.map(pad).join(', ')})?\n\nEsta acción no se puede deshacer.`;
- if(!confirm(message))return;
- button.disabled=true;
- try{
-  // Solo borra los números que pertenecen a este grupo en el momento de la confirmación.
-  const {data,error}=await db.from('tickets').delete().in('number',numbers).select('number');
-  if(error)throw error;
+
+// CUADRÍCULA DE NÚMEROS
+
+function statusOf(n){
+
+  const row = rows.find(r=>r.number===n);
+
+  return row?.payment_status || 'available';
+
+}
+
+function updateSelectionInfo(){
+
+  $('selectedCount').textContent = selected.size;
+
+  $('selectedList').textContent =
+    [...selected].sort((a,b)=>a-b)
+      .map(pad).join(', ');
+
+  $('saveTicket').disabled =
+    !rowsLoaded || selected.size===0;
+
+}
+
+function renderGrid(){
+
+  const q = $('gridSearch').value.trim();
+  const f = $('gridFilter').value;
+
+  let numbers = [];
+
+  if(q!==''){
+
+    const n = Number(q);
+
+    if(/^\d{1,4}$/.test(q) && validNumber(n)){
+      numbers=[n];
+    }
+
+  }else{
+
+    for(let n=0;n<=MAX_NUMBER;n++){
+
+      const st=statusOf(n);
+
+      if(f==='all'||st===f){
+        numbers.push(n);
+      }
+
+    }
+
+  }
+
+  $('numberGrid').innerHTML = numbers.map(n=>{
+
+    const st = statusOf(n);
+
+    const cl = selected.has(n)
+      ? 'selected'
+      : st;
+
+    return `
+      <button type="button"
+        class="num ${cl}"
+        data-number="${n}">
+        ${pad(n)}
+      </button>
+    `;
+
+  }).join('');
+
+  $('numberGrid')
+    .querySelectorAll('[data-number]')
+    .forEach(b=>{
+
+      b.onclick=()=>{
+
+        const n = Number(b.dataset.number);
+
+        if(statusOf(n)!=='available' &&
+           !selected.has(n)){
+
+          $('gridMessage').textContent =
+            'Ese número ya está registrado.';
+
+          return;
+
+        }
+
+        if(selected.has(n)){
+          selected.delete(n);
+        }else{
+          selected.add(n);
+        }
+
+        updateSelectionInfo();
+        renderGrid();
+
+      };
+
+    });
+
+  $('gridMessage').textContent =
+    q && !numbers.length
+      ? 'No se encontró ese número.'
+      : 'Selecciona los números disponibles.';
+
+}
+
+// REGISTRAR COMPRADORES
+
+$('ticketForm').onsubmit = async e => {
+
+  e.preventDefault();
+
+  $('formError').textContent = '';
+
+  if(!rowsLoaded){
+    $('formError').textContent =
+      'Espera a que carguen los registros.';
+    return;
+  }
+
+  const numbers =
+    [...selected].sort((a,b)=>a-b);
+
+  if(!numbers.length ||
+     numbers.some(n=>!validNumber(n))){
+
+    $('formError').textContent =
+      'Selecciona números válidos.';
+
+    return;
+
+  }
+
+  const buyer = $('buyer').value.trim();
+  const phone = $('phone').value.trim();
+
+  if(!buyer||!phone){
+
+    $('formError').textContent =
+      'Completa el nombre y el teléfono.';
+
+    return;
+
+  }
+
+  if(numbers.some(n=>statusOf(n)!=='available')){
+
+    $('formError').textContent =
+      'Hay números que ya están registrados.';
+
+    return;
+
+  }
+
+  const price = Number(
+    localStorage.getItem('rifas_master_price')||100
+  );
+
+  const payload = numbers.map(number=>({
+
+    number,
+    buyer_name:buyer,
+    phone,
+    payment_status:$('payment').value,
+    price
+
+  }));
+
+  $('saveTicket').disabled = true;
+
+  const {error} = await db
+    .from('tickets')
+    .insert(payload);
+
+  if(error){
+
+    $('formError').textContent = error.message;
+
+    $('saveTicket').disabled = false;
+
+    return;
+
+  }
+
+  e.target.reset();
+
+  $('payment').value='paid';
+
+  selected.clear();
+
+  updateSelectionInfo();
+
+  $('formError').textContent =
+    '¡Comprador registrado correctamente!';
+
   await loadRows();
-  const remaining=numbers.filter(n=>rows.some(r=>Number(r.number)===n));
-  if(remaining.length)alert('No se pudieron eliminar todos los números. Comprueba los permisos de Supabase y actualiza la página. Restantes: '+remaining.map(pad).join(', '));
-  else alert('Participante eliminado. Sus números están disponibles de nuevo.');
- }catch(err){alert('No se pudo eliminar al participante: '+err.message);await loadRows()}
- finally{button.disabled=false}
+
+};
+
+// CAMBIAR ESTADO DE PAGO
+
+async function togglePayment(n){
+
+  const r=rows.find(x=>x.number===n);
+
+  if(!r) return;
+
+  const {error}=await db
+    .from('tickets')
+    .update({
+      payment_status:
+        r.payment_status==='paid'
+          ? 'pending'
+          : 'paid'
+    })
+    .eq('number',n);
+
+  if(error){
+    alert(error.message);
+  }else{
+    await loadRows();
+  }
+
 }
-function openWhatsApp(g){
- let phone=String(g.phone||'').replace(/\D/g,'');
- if(phone.length===10&&/^(809|829|849)/.test(phone))phone='1'+phone;
- if(phone.length<8||phone.length>15){alert('Revisa el teléfono del comprador.');return}
- const tickets=g.items.map(r=>pad(Number(r.number))).join(', ');
- const status=g.items.every(r=>r.payment_status==='paid')?'Pagado':g.items.every(r=>r.payment_status==='pending')?'Pendiente':'Mixto';
- const message=`Hola ${g.name}, gracias por participar en RIFAS MASTER. 🎟️ Tus números: ${tickets}. Estado de pago: ${status}. ¡Mucha suerte! 🍀`;
- window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
+
+// BORRAR COMPRADOR
+
+async function deleteTicket(n){
+
+  if(!confirm(
+    '¿Seguro que deseas borrar el número '+pad(n)+'?'
+  )){
+    return;
+  }
+
+  const {error}=await db
+    .from('tickets')
+    .delete()
+    .eq('number',n);
+
+  if(error){
+    alert(error.message);
+  }else{
+    await loadRows();
+  }
+
 }
-let editing=null;
-function openEdit(g){
- editing={...g,items:[...g.items]};
- document.querySelector('#editName').value=g.name||'';
- document.querySelector('#editPhone').value=g.phone||'';
- document.querySelector('#editStatus').value=g.items.every(r=>r.payment_status==='paid')?'paid':g.items.every(r=>r.payment_status==='pending')?'pending':'keep';
- document.querySelector('#editNumbersInput').value=g.items.map(r=>pad(Number(r.number))).join(', ');
- document.querySelector('#editError').textContent='';
- document.querySelector('#editOverlay').classList.remove('hidden');
- document.querySelector('#editName').focus();
+
+// GANADORES
+
+function readWinners(){
+
+  try{
+
+    const w = JSON.parse(
+      localStorage.getItem(WINNER_KEY)||'null'
+    );
+
+    return w &&
+      Array.isArray(w.results) &&
+      w.results.length===3 &&
+      w.results.every(r=>validNumber(r.number))
+        ? w
+        : null;
+
+  }catch{
+
+    return null;
+
+  }
+
 }
-function closeEdit(){document.querySelector('#editOverlay').classList.add('hidden');editing=null}
-document.querySelector('#cancelEdit').onclick=closeEdit;
-function parseEditedNumbers(value){
- const parts=value.split(',').map(v=>v.trim());
- if(parts.some(v=>!/^\d{1,4}$/.test(v)))throw Error('Escribe números separados por comas, por ejemplo: 0200, 0299.');
- const nums=parts.map(Number);
- if(!nums.length||nums.some(n=>n<0||n>5000))throw Error('Solo se permiten números del 0000 al 5000.');
- if(new Set(nums).size!==nums.length)throw Error('Hay números repetidos en la selección.');
- return nums.sort((a,b)=>a-b);
+
+function showWinner(){
+
+  const w = readWinners();
+
+  $('winnerResult').innerHTML = PRIZES.map((label,i)=>{
+
+    const ticket = w?.results[i];
+
+    return `
+      <div style="padding:12px 0;border-bottom:1px solid #327c53">
+
+        <h3>${label}</h3>
+
+        ${
+          ticket
+          ? '<strong>'+pad(ticket.number)+'</strong><p>'+
+            esc(ticket.buyer_name)+'</p>'
+          : '<p class="muted">Pendiente de confirmar</p>'
+        }
+
+      </div>
+    `;
+
+  }).join('') + (
+
+    w
+    ? '<p class="muted">Resultados registrados manualmente · '+
+      esc(new Date(w.recorded_at).toLocaleString('es-DO'))+
+      '</p>'
+    : '<p class="muted">Todavía no se han registrado los resultados.</p>'
+
+  );
+
 }
-document.querySelector('#editForm').addEventListener('submit',async e=>{
- e.preventDefault();if(!editing||!db)return;
- const name=document.querySelector('#editName').value.trim(),phone=document.querySelector('#editPhone').value.trim();
- const status=document.querySelector('#editStatus').value;
- const errorBox=document.querySelector('#editError'),submit=e.target.querySelector('[type=submit]');
- if(!name||!phone){errorBox.textContent='Completa nombre y teléfono.';return}
- let next;
- try{next=parseEditedNumbers(document.querySelector('#editNumbersInput').value)}catch(err){errorBox.textContent=err.message;return}
- const previous=editing.items.map(r=>Number(r.number));
- const own=new Set(previous);
- const occupied=next.filter(n=>!own.has(n)&&rows.some(r=>Number(r.number)===n));
- if(occupied.length){errorBox.textContent='Números ya ocupados: '+occupied.map(pad).join(', ');return}
- submit.disabled=true;errorBox.textContent='';
- // La función de Supabase ejecuta la edición de todos los números en una transacción.
- const {error}=await db.rpc('edit_participant_numbers',{
-  old_numbers:previous,new_numbers:next,new_name:name,new_phone:phone,new_status:status
- });
- if(error){errorBox.textContent='No se pudieron guardar los cambios: '+error.message+'\nSi falta la función edit_participant_numbers, ejecuta primero el archivo supabase-editar-numeros.sql en Supabase.';submit.disabled=false;return}
- submit.disabled=false;closeEdit();await loadRows();
-});
-document.querySelector('#search').addEventListener('input',render);
-document.querySelector('#filter').addEventListener('change',render);
-document.querySelector('#gridSearch').addEventListener('input',renderGrid);
-document.querySelector('#gridFilter').addEventListener('change',renderGrid);
-document.querySelector('#clearSelection').onclick=()=>{selected.clear();updateSelectionInfo();renderGrid()};
-document.querySelector('#showAll').onclick=()=>{document.querySelector('#gridSearch').value='';document.querySelector('#gridFilter').value='all';renderGrid()};
-document.querySelector('#refresh').onclick=loadRows;
-updateSelectionInfo();start();
+
+$('showWinners').onclick = () => {
+
+  showWinner();
+
+  $('winnerResult').hidden =
+    !$('winnerResult').hidden;
+
+  $('showWinners').textContent =
+    $('winnerResult').hidden
+      ? 'Ver ganadores'
+      : 'Ocultar ganadores';
+
+};
+
+$('winnerForm').onsubmit = e => {
+
+  e.preventDefault();
+
+  $('winnerError').textContent = '';
+
+  if(!rowsLoaded){
+
+    $('winnerError').textContent =
+      'Espera a que carguen los compradores.';
+
+    return;
+
+  }
+
+  const inputs = [1,2,3].map(
+    i=>$('winnerNumber'+i)
+  );
+
+  const raw = inputs.map(el=>el.value.trim());
+
+  const numbers = raw.map(Number);
+
+  if(raw.some((v,i)=>
+    !/^\d{1,4}$/.test(v) ||
+    !validNumber(numbers[i])
+  )){
+
+    $('winnerError').textContent =
+      'Introduce tres números válidos.';
+
+    return;
+
+  }
+
+  if(new Set(numbers).size!==3){
+
+    $('winnerError').textContent =
+      'Los tres números deben ser distintos.';
+
+    return;
+
+  }
+
+  const tickets = numbers.map(
+    n=>rows.find(r=>r.number===n)
+  );
+
+  if(tickets.some(t=>!t)){
+
+    $('winnerError').textContent =
+      'Los números deben tener compradores registrados.';
+
+    return;
+
+  }
+
+  if(tickets.some(t=>t.payment_status!=='paid')){
+
+    $('winnerError').textContent =
+      'Hay números con pago pendiente. Verifica su elegibilidad antes de guardar.';
+
+    return;
+
+  }
+
+  const previous = readWinners();
+
+  const message =
+    (previous?'Esto sustituirá los resultados anteriores. ':'')+
+    '¿Confirmas los resultados? '+
+    PRIZES.map((label,i)=>
+      label+': '+pad(numbers[i])
+    ).join(' · ');
+
+  if(!confirm(message)) return;
+
+  try{
+
+    localStorage.setItem(
+      WINNER_KEY,
+      JSON.stringify({
+        results:tickets.map(t=>({
+          number:t.number,
+          buyer_name:t.buyer_name,
+          payment_status:t.payment_status
+        })),
+        recorded_at:new Date().toISOString()
+      })
+    );
+
+    showWinner();
+
+    inputs.forEach(el=>el.value='');
+
+    $('winnerError').textContent =
+      'Resultados guardados correctamente.';
+
+    $('winnerAdmin').open=false;
+
+  }catch{
+
+    $('winnerError').textContent =
+      'No se pudieron guardar los resultados.';
+
+  }
+
+};
+
+// BOTONES Y BUSCADORES
+
+$('search').oninput=render;
+$('filter').onchange=render;
+
+$('gridSearch').oninput=renderGrid;
+$('gridFilter').onchange=renderGrid;
+
+$('clearSelection').onclick=()=>{
+
+  selected.clear();
+
+  updateSelectionInfo();
+  renderGrid();
+
+};
+
+$('showAll').onclick=()=>{
+
+  $('gridSearch').value='';
+  $('gridFilter').value='all';
+
+  renderGrid();
+
+};
+
+$('refresh').onclick=loadRows;
+
+updateSelectionInfo();
+start();
+
 </script>
-</body></html>
+</body>
+</html>
