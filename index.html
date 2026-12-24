@@ -376,6 +376,33 @@ dialog::backdrop{background:#000a}
 @media(max-width:850px){.participant{grid-template-columns:1fr 1.2fr}.person-actions{grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,1fr))}.person-actions .wa,.person-actions .wa-disabled{grid-column:auto}}
 @media(max-width:560px){.participant{grid-template-columns:1fr;padding:12px;gap:10px}.person-actions{grid-column:1;grid-template-columns:1fr 1fr}.person-actions .wa,.person-actions .wa-disabled{grid-column:1/-1}.recipient{flex-wrap:wrap}.recipient-info{flex-basis:calc(100% - 40px)}.recipient button{margin-left:28px}.edit-ticket{grid-template-columns:1fr 1fr}.edit-ticket-summary{grid-column:1/-1}}
 
+ 
+#tombolaScreen{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:radial-gradient(ellipse at 50% 40%,#292333 0%,#10131e 60%,#090b11 100%);color:#fff;overflow:auto}
+#tombolaScreen::backdrop{background:#090b11}
+.tombola-shell{max-width:880px;margin:auto;padding:24px;text-align:center;box-sizing:border-box}
+.tombola-top{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#e9c46a;font-weight:bold;letter-spacing:1px}
+.tombola-top button{width:auto;font-size:12px}
+#tombolaTitle{font-size:clamp(30px,6vw,58px);margin:24px 0 8px;color:#f5d78e}
+.tombola-label{font-size:14px;color:#c2c6d3;line-height:1.5}
+.tombola-prizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0}
+.tombola-prizes article{border:1px solid #80683c;border-radius:14px;padding:12px;background:#171c27;overflow-wrap:anywhere}
+.tombola-prizes strong{display:block;color:#f5d78e;font-size:25px;margin-top:8px}
+.tombola-controls{max-width:430px;margin:auto;text-align:left}
+.drum-stand{width:min(360px,80vw);margin:18px auto 5px;position:relative}
+.drum{height:195px;border:5px solid #caa861;border-radius:80px;overflow:hidden;position:relative;box-shadow:inset 0 0 38px #0009,0 0 28px #d2ac4830;background:linear-gradient(135deg,#425465,#0c1523)}
+.drum-balls{position:absolute;inset:10px;display:grid;grid-template-columns:repeat(6,1fr);align-items:center;justify-items:center;gap:3px}
+.drum-balls span{width:clamp(25px,7vw,43px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 28% 20%,#fff7db,#edc775 50%,#9e742d);color:#30230f;font-size:10px;font-weight:800;box-shadow:0 4px 8px #0008}
+.drum-grid{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 40px,#f4d68a55 41px 43px);border-radius:inherit}
+.drum-base{width:70%;height:13px;background:linear-gradient(#f7dc98,#967238);border-radius:8px;margin:12px auto 0}
+.drum.spinning .drum-balls{animation:drumShake .45s linear infinite}
+@keyframes drumShake{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-14px) rotate(10deg)}}
+.tombola-number{font-size:clamp(48px,10vw,95px);font-weight:800;letter-spacing:.07em;color:#f5d78e;font-variant-numeric:tabular-nums}
+#tombolaSpin{max-width:430px;background:linear-gradient(120deg,#e9c46a,#f3d995);color:#222;font-size:19px}
+#tombolaStatus{min-height:24px;color:#f5d78e}
+@media(max-width:560px){.tombola-shell{padding:15px}.tombola-top span{display:none}.tombola-prizes article{padding:8px;font-size:12px}.tombola-prizes strong{font-size:20px}.drum{height:165px}}
+@media(prefers-reduced-motion:reduce){.drum.spinning .drum-balls{animation:none}}
+#tombolaConfetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}#tombolaConfetti i{position:absolute;top:-25px;width:8px;height:14px;animation:confettiDrop 2.6s ease-in forwards}@keyframes confettiDrop{to{transform:translateY(110vh) rotate(700deg);opacity:0}}@media(prefers-reduced-motion:reduce){#tombolaConfetti{display:none}}
+@keyframes awardGlow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.14);opacity:.65}}#prizeSeal.revealing{animation:awardGlow .8s ease-in-out infinite}@media(prefers-reduced-motion:reduce){#prizeSeal.revealing{animation:none}}
 </style>
 </head>
 
@@ -499,76 +526,24 @@ dialog::backdrop{background:#000a}
   <!-- GANADORES -->
 
   <section class="panel winner-panel">
-
     <h2>Premios de la rifa</h2>
-
-    <button id="showWinners" type="button">
-      Ver ganadores
-    </button>
-
-    <div id="winnerResult" class="winner-result" hidden></div>
-
-    <details id="winnerAdmin" style="margin-top:16px">
-
-      <summary style="cursor:pointer;color:#aab7ae">
-        Registrar resultados confirmados (administración)
-      </summary>
-
-      <p class="muted">
-        Registra los ganadores confirmados según las reglas de la rifa.
-        Esta opción no realiza un sorteo aleatorio.
-      </p>
-
-      <form id="winnerForm">
-
-        <div class="row">
-
-          <div>
-            <label>Primer premio</label>
-            <input id="winnerNumber1"
-              inputmode="numeric"
-              maxlength="4"
-              pattern="[0-9]{1,4}"
-              placeholder="0000–3099" required>
-          </div>
-
-          <div>
-            <label>Segundo premio</label>
-            <input id="winnerNumber2"
-              inputmode="numeric"
-              maxlength="4"
-              pattern="[0-9]{1,4}"
-              placeholder="0000–3099" required>
-          </div>
-
-          <div>
-            <label>Tercer premio</label>
-            <input id="winnerNumber3"
-              inputmode="numeric"
-              maxlength="4"
-              pattern="[0-9]{1,4}"
-              placeholder="0000–3099" required>
-          </div>
-
-        </div>
-
-        <button id="winnerSave" style="margin-top:12px" disabled>
-          Guardar resultados
-        </button>
-
-      </form>
-
-      <div id="winnerError" class="error"></div>
-
-      <p class="muted">
-        Los resultados se guardan en este navegador;
-        no se sincronizan con Supabase.
-      </p>
-
-    </details>
-
+    <button id="openTombola" type="button" disabled>Ver tómbola</button>
   </section>
-
+  <dialog id="tombolaScreen" aria-labelledby="tombolaTitle">
+    <div class="tombola-shell">
+      <div class="tombola-top"><button id="tombolaBack" class="secondary" type="button">← Volver</button><span>RIFAS MASTER</span><button id="tombolaFull" class="secondary" type="button" aria-pressed="false">Pantalla completa</button></div>
+      <h1 id="tombolaTitle">Tómbola de boletos</h1>
+      <p class="tombola-label">Ganadores preseleccionados manualmente. Se elige al azar un boleto pagado de cada persona; no es un sorteo entre todos los participantes.</p>
+      <div id="tombolaPrizes" class="tombola-prizes"></div>
+      <h2 id="tombolaPrizeTitle" style="font-size:30px;color:#f5d78e;margin:24px 0 5px"></h2>
+      <p id="tombolaEligible" class="tombola-label" role="status"></p>
+      <div class="drum-stand" aria-hidden="true"><div class="drum" id="prizeSeal"><div class="drum-balls"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><div class="drum-grid"></div></div><div class="drum-base"></div></div>
+      <div id="tombolaNumber" class="tombola-number" aria-live="polite">— — — —</div><h2 id="tombolaName"></h2>
+      <button id="tombolaSpin" type="button">Girar tómbola</button>
+      <p id="tombolaStatus" role="status"></p><div id="tombolaConfetti" aria-hidden="true"></div>
+      <p class="tombola-label">Los resultados se guardan en este navegador. No se sincronizan con Supabase.</p>
+    </div>
+  </dialog>
   <!-- REGISTRAR COMPRADOR -->
 
   <section class="panel">
@@ -797,7 +772,7 @@ const SUPABASE_ANON_KEY =
 
 const MAX_NUMBER = 3099;
 
-const WINNER_KEY = 'rifas_master_manual_winners_v2';
+const WINNER_KEY = 'rifas_master_preselected_presentation_v1';
 
 const PRIZES = [
   'Primer premio',
@@ -857,10 +832,8 @@ function showApp(on){
     resetParticipantUI();
 
     $('settingsPanel').hidden = true;
-    $('winnerResult').hidden = true;
-    $('winnerAdmin').open = false;
-    $('showWinners').textContent = 'Ver ganadores';
-    $('winnerSave').disabled = true;
+    closeTombola();
+    $('openTombola').disabled = true;
 
     updateSelectionInfo();
   }
@@ -956,7 +929,7 @@ async function loadRows(){
 
   updateSelectionInfo();
 
-  $('winnerSave').disabled = true;
+  $('openTombola').disabled = true;
   $('summaryStatus').textContent = 'Actualizando registros...';
 
   const data = [];
@@ -1019,11 +992,11 @@ async function loadRows(){
 
   updateSelectionInfo();
 
-  $('winnerSave').disabled = false;
+  $('openTombola').disabled = false;
 
   render();
   renderGrid();
-  showWinner();
+  updateTombola();
 
 }
 
@@ -1581,189 +1554,100 @@ function resetParticipantUI(){
 }
 
 
-// GANADORES
-
-function readWinners(){
-
-  try{
-
-    const w = JSON.parse(
-      localStorage.getItem(WINNER_KEY)||'null'
-    );
-
-    return w &&
-      Array.isArray(w.results) &&
-      w.results.length===3 &&
-      w.results.every(r=>validNumber(r.number))
-        ? w
-        : null;
-
-  }catch{
-
-    return null;
-
-  }
-
+// PRESENTACIÓN: el nombre del ganador está preseleccionado; no simula un sorteo general.
+const presentationNames=['','Felix Marte','Wally Moran'];
+let tombolaTimer=null,tombolaBusy=false,prizeIndex=2,revealed=new Set();
+function readResults(){
+ try{const x=JSON.parse(localStorage.getItem(WINNER_KEY)||'null');return Array.from({length:3},(_,i)=>{const t=x?.results?.[i];return t&&validNumber(t.number)?t:null;});}catch{return [null,null,null];}
 }
-
-function showWinner(){
-
-  const w = readWinners();
-
-  $('winnerResult').innerHTML = PRIZES.map((label,i)=>{
-
-    const ticket = w?.results[i];
-
-    return `
-      <div style="padding:12px 0;border-bottom:1px solid #327c53">
-
-        <h3>${label}</h3>
-
-        ${
-          ticket
-          ? '<strong>'+pad(ticket.number)+'</strong><p>'+
-            esc(ticket.buyer_name)+'</p>'
-          : '<p class="muted">Pendiente de confirmar</p>'
-        }
-
-      </div>
-    `;
-
-  }).join('') + (
-
-    w
-    ? '<p class="muted">Resultados registrados manualmente · '+
-      esc(new Date(w.recorded_at).toLocaleString('es-DO'))+
-      '</p>'
-    : '<p class="muted">Todavía no se han registrado los resultados.</p>'
-
-  );
-
+function eligiblePresentation(i){
+ const name=presentationNames[i];
+ if(!name)return {error:'Primer premio pendiente de definir.'};
+ const groups=makeGroups().filter(g=>normalizeName(g.name)===normalizeName(name));
+ if(groups.length!==1)return {error:groups.length?'Hay participantes con el mismo nombre. Verifica los registros.':'Participante no encontrado. Verifica los registros.'};
+ const used=new Set(readResults().filter(Boolean).map(t=>t.number));
+ const pool=groups[0].paid.filter(t=>!used.has(t.number));
+ return {pool,error:pool.length?'':'El participante no tiene boletos pagados elegibles.'};
 }
-
-$('showWinners').onclick = () => {
-
-  showWinner();
-
-  $('winnerResult').hidden =
-    !$('winnerResult').hidden;
-
-  $('showWinners').textContent =
-    $('winnerResult').hidden
-      ? 'Ver ganadores'
-      : 'Ocultar ganadores';
-
+function updateTombola(){
+ if(tombolaBusy)return;
+ const results=readResults(), r=revealed.has(prizeIndex)?results[prizeIndex]:null;
+ $('tombolaPrizes').innerHTML=[2,1,0].map(j=>'<article>'+esc(PRIZES[j])+'<p>'+esc(revealed.has(j)?results[j]?.buyer_name||'Pendiente':'Pendiente')+'</p><strong>'+(revealed.has(j)&&results[j]?pad(results[j].number):'—')+'</strong></article>').join('');
+ $('tombolaPrizeTitle').textContent=PRIZES[prizeIndex];
+ $('tombolaNumber').textContent=r?pad(r.number):'— — — —';
+ $('tombolaName').textContent=r?r.buyer_name:'';
+ $('tombolaEligible').textContent=r?'Resultado presentado.':!rowsLoaded?'Esperando registros.':!presentationNames[prizeIndex]?'Pendiente de definir.':'Listo para elegir el boleto.';
+ $('tombolaSpin').disabled=!rowsLoaded||(!r&&!presentationNames[prizeIndex])||(!!r&&prizeIndex===0);
+ $('tombolaSpin').textContent=r?(prizeIndex>0?'Siguiente premio':'Presentación finalizada'):'Girar tómbola';
+}
+function randomIndex(n){const a=new Uint32Array(1),limit=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a);}while(a[0]>=limit);return a[0]%n;}
+function unlockTombola(){
+ tombolaBusy=false;clearTimeout(tombolaTimer);tombolaTimer=null;$('prizeSeal').classList.remove('spinning');$('tombolaBack').disabled=false;
+}
+function closeTombola(){
+ unlockTombola();$('tombolaConfetti').replaceChildren();if($('tombolaScreen').open)$('tombolaScreen').close();
+}
+function celebrateTombola(){
+ const c=$('tombolaConfetti');c.replaceChildren();
+ for(let i=0;i<48;i++){const el=document.createElement('i');el.style.left=(Math.random()*100)+'%';el.style.background=['#e9c46a','#fafafa','#4ade80'][i%3];el.style.animationDelay=(Math.random()*.5)+'s';c.append(el);}
+ setTimeout(()=>c.replaceChildren(),3200);
+}
+$('openTombola').onclick=()=>{
+ if(!rowsLoaded)return;
+ prizeIndex=2;revealed.clear();$('tombolaStatus').textContent='';updateTombola();$('tombolaScreen').showModal();
 };
-
-$('winnerForm').onsubmit = e => {
-
-  e.preventDefault();
-
-  $('winnerError').textContent = '';
-
-  if(!rowsLoaded){
-
-    $('winnerError').textContent =
-      'Espera a que carguen los compradores.';
-
-    return;
-
+$('tombolaBack').onclick=closeTombola;
+$('tombolaScreen').addEventListener('cancel',e=>{if(tombolaBusy)e.preventDefault();});
+let presentationFullscreen=false;
+const currentFullscreen=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function syncPresentationFullscreen(){
+ const active=!!currentFullscreen();
+ $('tombolaFull').textContent=active?'Salir de pantalla completa':'Pantalla completa';
+ $('tombolaFull').setAttribute('aria-pressed',String(active));
+ if(!active)presentationFullscreen=false;
+}
+async function leavePresentationFullscreen(){
+ const exit=document.exitFullscreen||document.webkitExitFullscreen;
+ if(currentFullscreen()&&exit)await exit.call(document);
+}
+document.addEventListener('fullscreenchange',syncPresentationFullscreen);
+document.addEventListener('webkitfullscreenchange',syncPresentationFullscreen);
+$('tombolaScreen').addEventListener('close',()=>{if(presentationFullscreen)leavePresentationFullscreen().catch(()=>{});});
+$('tombolaFull').onclick=async()=>{
+ try{
+  if(currentFullscreen()){await leavePresentationFullscreen();presentationFullscreen=false;}
+  else{
+   const root=document.documentElement;
+   const enter=root.requestFullscreen||root.webkitRequestFullscreen;
+   if(!enter)throw new Error('fullscreen unavailable');
+   await enter.call(root);
+   presentationFullscreen=!!currentFullscreen();
   }
-
-  const inputs = [1,2,3].map(
-    i=>$('winnerNumber'+i)
-  );
-
-  const raw = inputs.map(el=>el.value.trim());
-
-  const numbers = raw.map(Number);
-
-  if(raw.some((v,i)=>
-    !/^\d{1,4}$/.test(v) ||
-    !validNumber(numbers[i])
-  )){
-
-    $('winnerError').textContent =
-      'Introduce tres números válidos.';
-
-    return;
-
-  }
-
-  if(new Set(numbers).size!==3){
-
-    $('winnerError').textContent =
-      'Los tres números deben ser distintos.';
-
-    return;
-
-  }
-
-  const tickets = numbers.map(
-    n=>rows.find(r=>r.number===n)
-  );
-
-  if(tickets.some(t=>!t)){
-
-    $('winnerError').textContent =
-      'Los números deben tener compradores registrados.';
-
-    return;
-
-  }
-
-  if(tickets.some(t=>t.payment_status!=='paid')){
-
-    $('winnerError').textContent =
-      'Hay números con pago pendiente. Verifica su elegibilidad antes de guardar.';
-
-    return;
-
-  }
-
-  const previous = readWinners();
-
-  const message =
-    (previous?'Esto sustituirá los resultados anteriores. ':'')+
-    '¿Confirmas los resultados? '+
-    PRIZES.map((label,i)=>
-      label+': '+pad(numbers[i])
-    ).join(' · ');
-
-  if(!confirm(message)) return;
-
-  try{
-
-    localStorage.setItem(
-      WINNER_KEY,
-      JSON.stringify({
-        results:tickets.map(t=>({
-          number:t.number,
-          buyer_name:t.buyer_name,
-          payment_status:t.payment_status
-        })),
-        recorded_at:new Date().toISOString()
-      })
-    );
-
-    showWinner();
-
-    inputs.forEach(el=>el.value='');
-
-    $('winnerError').textContent =
-      'Resultados guardados correctamente.';
-
-    $('winnerAdmin').open=false;
-
-  }catch{
-
-    $('winnerError').textContent =
-      'No se pudieron guardar los resultados.';
-
-  }
-
+  syncPresentationFullscreen();
+ }catch{
+  $('tombolaStatus').textContent='El navegador no permite pantalla completa. En Windows puedes pulsar F11.';
+ }
 };
-
+$('tombolaSpin').onclick=()=>{
+ if(!rowsLoaded||tombolaBusy)return;
+ if(revealed.has(prizeIndex)){if(prizeIndex>0)prizeIndex--;$('tombolaStatus').textContent='';updateTombola();return;}
+ const i=prizeIndex, old=readResults(), existing=old[i], e=eligiblePresentation(i);
+ if(!existing&&e.error){$('tombolaStatus').textContent=e.error;return;}
+ const chosen=existing||e.pool[randomIndex(e.pool.length)];
+ tombolaBusy=true;$('tombolaSpin').disabled=true;$('tombolaBack').disabled=true;
+ $('tombolaStatus').textContent='Seleccionando un boleto del participante preseleccionado…';$('prizeSeal').classList.add('spinning');
+ tombolaTimer=setTimeout(()=>{
+  unlockTombola();
+  if(!rowsLoaded){updateTombola();return;}
+  const current=readResults();
+  if(!current[i]){
+   if(current.some(t=>t?.number===chosen.number)||!rows.some(t=>t.number===chosen.number&&t.payment_status==='paid'&&normalizeName(t.buyer_name)===normalizeName(chosen.buyer_name))){$('tombolaStatus').textContent='Los registros cambiaron. Verifica el boleto.';updateTombola();return;}
+   current[i]={number:chosen.number,buyer_name:chosen.buyer_name,payment_status:'paid',method:'participante preseleccionado; boleto elegido al azar'};
+   try{localStorage.setItem(WINNER_KEY,JSON.stringify({results:current,recorded_at:new Date().toISOString()}));}catch{$('tombolaStatus').textContent='No se pudo guardar el resultado.';updateTombola();return;}
+  }
+  revealed.add(i);$('tombolaStatus').textContent='¡Felicidades!';updateTombola();celebrateTombola();
+ },2800);
+};
 // BOTONES Y BUSCADORES
 
 $('search').oninput=render;
