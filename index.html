@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -335,6 +334,48 @@ a{color:#35d477}
   }
   .header-actions button{flex:1}
 }
+
+/* Participantes y avisos */
+.participants{display:grid;gap:10px}
+.participant{display:grid;grid-template-columns:minmax(150px,1fr) minmax(190px,1.4fr) minmax(210px,1fr);gap:14px;align-items:center;background:#111b14;border:1px solid var(--line);border-radius:12px;padding:14px}
+.participant>*{min-width:0}
+.person-name{font-size:16px;font-weight:800;overflow-wrap:anywhere}
+.person-phone{font-size:13px;overflow-wrap:anywhere;margin-top:5px}
+.ticket-chips{display:flex;flex-wrap:wrap;gap:5px}
+.ticket-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border-radius:6px;font-size:13px;font-weight:700}
+.ticket-chip.paid{background:#14532d;color:#b6f6ce}
+.ticket-chip.pending{background:#674615;color:#ffe0a0}
+.person-totals{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;margin-top:9px}
+.person-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.person-actions button,.person-actions a{font-size:12px;padding:9px 5px;border-radius:7px;font-weight:700;text-align:center;text-decoration:none;color:white;min-width:0}
+.person-actions .wa{grid-column:1/-1;background:#128c4a}
+.person-actions .wa-disabled{grid-column:1/-1;color:var(--muted);font-size:12px;text-align:center}
+button.pending-action{background:#855b17}
+button.edit-action{background:#265a9c}
+.notice-tools{display:flex;gap:8px;flex-wrap:wrap}
+.notice-tools button{width:auto;flex:1 1 120px}
+textarea{width:100%;resize:vertical;min-height:100px;border:1px solid #35443a;border-radius:9px;padding:12px;background:#0e1711;color:white;font:inherit}
+.recipient-list{max-height:350px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0}
+.recipient{display:flex;gap:10px;align-items:center;padding:11px;border-bottom:1px solid var(--line)}
+.recipient:last-child{border-bottom:0}
+.recipient input[type=checkbox],.edit-ticket input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#16a34a;margin:0}
+.recipient-info{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer;margin:0;color:var(--white);font-size:14px}
+.recipient-info small{display:block;color:var(--muted);margin-top:3px}
+.recipient button{width:auto;font-size:12px;flex:none;padding:8px}
+.recipient .wasent{background:#29372e}
+.recipient-count{font-size:13px;margin:12px 0}
+#broadcastPanel{border-color:#327c53}
+dialog{color:var(--white);background:var(--panel);border:1px solid #477254;border-radius:16px;width:min(600px,calc(100% - 22px));max-height:88vh;overflow:auto;padding:18px}
+dialog::backdrop{background:#000a}
+.dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dialog-heading button{width:auto}
+.edit-ticket{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.edit-ticket button{padding:8px;font-size:12px}
+.edit-ticket-summary{display:flex;flex-direction:column;gap:3px}
+#editTickets{max-height:300px;overflow:auto}
+@media(max-width:850px){.participant{grid-template-columns:1fr 1.2fr}.person-actions{grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,1fr))}.person-actions .wa,.person-actions .wa-disabled{grid-column:auto}}
+@media(max-width:560px){.participant{grid-template-columns:1fr;padding:12px;gap:10px}.person-actions{grid-column:1;grid-template-columns:1fr 1fr}.person-actions .wa,.person-actions .wa-disabled{grid-column:1/-1}.recipient{flex-wrap:wrap}.recipient-info{flex-basis:calc(100% - 40px)}.recipient button{margin-left:28px}.edit-ticket{grid-template-columns:1fr 1fr}.edit-ticket-summary{grid-column:1/-1}}
+
 </style>
 </head>
 
@@ -645,7 +686,10 @@ a{color:#35d477}
 
   <section class="panel">
 
-    <h2>Registros de compradores</h2>
+    <h2>Participantes</h2>
+    <div class="notice-tools">
+      <button id="broadcastToggle" type="button" class="gear-button">📢 Aviso general por WhatsApp</button>
+    </div>
 
     <div class="toolbar">
 
@@ -664,30 +708,79 @@ a{color:#35d477}
 
     </div>
 
-    <div style="overflow-x:auto">
-
-      <table>
-
-        <thead>
-          <tr>
-            <th>Número</th>
-            <th>Comprador</th>
-            <th>Teléfono</th>
-            <th>Pago</th>
-            <th>WhatsApp</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-
-        <tbody id="tickets"></tbody>
-
-      </table>
-
-    </div>
+    <div id="tickets" class="participants"></div>
+    <p id="participantError" class="error" role="status"></p>
 
     <p id="empty" class="muted">Cargando registros...</p>
 
   </section>
+
+  <section id="broadcastPanel" class="panel" hidden>
+    <div class="summary-heading">
+      <h2>Aviso general por WhatsApp</h2>
+      <button id="broadcastClose" class="secondary" type="button">Cerrar</button>
+    </div>
+    <label for="broadcastMessage">Mensaje del aviso</label>
+    <textarea id="broadcastMessage" rows="5" maxlength="2000">Saludos y bendiciones. Les informamos que nuestra rifa ha sido reprogramada para el jueves 31 de diciembre de 2026. Todos los números adquiridos mantienen su validez. Les agradecemos su comprensión y apoyo. ¡Mucha suerte y Dios les bendiga!</textarea>
+    <p class="muted">Desmarca a quienes no quieras avisar. Cada teléfono aparece una sola vez. WhatsApp abrirá un chat por persona; debes enviar el mensaje tú mismo y confirmar aquí cuando lo hayas enviado.</p>
+    <div class="toolbar">
+      <input id="recipientSearch" placeholder="Buscar participante o teléfono">
+      <select id="recipientFilter">
+        <option value="all">Todos los contactos</option>
+        <option value="paid">Con números pagados</option>
+        <option value="pending">Con números pendientes</option>
+      </select>
+      <button id="recipientClearSearch" type="button" class="secondary">Ver todos</button>
+    </div>
+    <div class="notice-tools">
+      <button id="recipientSelectAll" class="secondary" type="button">Marcar visibles</button>
+      <button id="recipientDeselect" class="secondary" type="button">Desmarcar visibles</button>
+      <button id="recipientDeselectAll" class="secondary" type="button">Desmarcar todos</button>
+    </div>
+    <div id="recipientCount" class="recipient-count" role="status"></div>
+    <div id="recipients" class="recipient-list"></div>
+    <div id="broadcastStatus" class="notice" hidden></div>
+    <div class="notice-tools">
+      <button id="sendNext" type="button">Abrir siguiente WhatsApp</button>
+      <button id="confirmSent" type="button" class="secondary" disabled>Confirmar enviado</button>
+    </div>
+    <p class="muted" style="font-size:12px">Los filtros solo cambian la lista visible. El botón siguiente recorre todos los contactos seleccionados. Si cambias el texto, se reinician las confirmaciones. El seguimiento dura mientras esta página esté abierta y no se envía nada automáticamente.</p>
+  </section>
+
+  <dialog id="editDialog">
+    <div class="dialog-heading">
+      <h2 id="editTitle">Editar participante</h2>
+      <button id="editClose" class="secondary" type="button">Cerrar</button>
+    </div>
+    <form id="editForm">
+      <label for="editName">Nombre</label>
+      <input id="editName" maxlength="100" required>
+      <label for="editPhone">Teléfono</label>
+      <input id="editPhone" maxlength="30" required>
+      <button type="submit" id="saveEdit" style="margin-top:12px">Guardar nombre y teléfono</button>
+    </form>
+    <h3>Números registrados</h3>
+    <p class="muted">Cambia el estado o el número individualmente.</p>
+    <div id="editTickets"></div>
+    <p id="editError" class="error" role="status"></p>
+  </dialog>
+
+  <dialog id="deleteDialog">
+    <div class="dialog-heading">
+      <h2>Borrar números</h2>
+      <button id="deleteClose" class="secondary" type="button">Cerrar</button>
+    </div>
+    <p id="deleteName"></p>
+    <p class="muted">Marca únicamente los números que deseas liberar. No se borrará ningún otro participante.</p>
+    <div class="notice-tools">
+      <button id="deleteAll" type="button" class="secondary">Marcar todos</button>
+      <button id="deleteNone" type="button" class="secondary">Desmarcar todos</button>
+    </div>
+    <div id="deleteTickets" class="recipient-list"></div>
+    <button id="deleteConfirm" class="danger" type="button" disabled>Confirmar borrado</button>
+    <p id="deleteError" class="error" role="status"></p>
+  </dialog>
+
 
 </section>
 </main>
@@ -761,6 +854,7 @@ function showApp(on){
     rows = [];
     rowsLoaded = false;
     selected.clear();
+    resetParticipantUI();
 
     $('settingsPanel').hidden = true;
     $('winnerResult').hidden = true;
@@ -857,6 +951,8 @@ async function loadRows(){
   const generation = ++loadGeneration;
 
   rowsLoaded = false;
+  renderParticipants();
+  renderBroadcast();
 
   updateSelectionInfo();
 
@@ -882,7 +978,8 @@ async function loadRows(){
 
       $('summaryStatus').textContent =
         'No se pudieron actualizar los datos.';
-
+      $('empty').textContent = 'No se pudieron cargar los participantes. Pulsa Actualizar.';
+      $('participantError').textContent = 'Error al cargar: '+error.message;
       return;
     }
 
@@ -917,6 +1014,8 @@ async function loadRows(){
     }));
 
   rowsLoaded = true;
+  for(const n of selected) if(rows.some(r=>r.number===n)) selected.delete(n);
+  $('participantError').textContent = '';
 
   updateSelectionInfo();
 
@@ -979,96 +1078,8 @@ function render(){
     ? 'Datos actualizados desde Supabase.'
     : 'Datos pendientes de actualizar.';
 
-  const q = $('search').value.toLowerCase();
-
-  const f = $('filter').value;
-
-  const list = rows.filter(r=>{
-
-    const match = [
-      r.number,
-      pad(r.number),
-      r.buyer_name,
-      r.phone
-    ].some(v=>
-      String(v??'').toLowerCase().includes(q)
-    );
-
-    return match &&
-      (f==='all'||r.payment_status===f);
-
-  });
-
-  $('tickets').innerHTML = list.map(r=>{
-
-    const estado = r.payment_status==='paid'
-      ? 'Pagado'
-      : 'Pendiente';
-
-    const whatsapp = String(r.phone??'')
-      .replace(/\D/g,'');
-
-    const mensaje = encodeURIComponent(
-      'Hola '+r.buyer_name+
-      ', tu número de Rifas Master es: '+
-      pad(r.number)+'. Estado: '+estado+'.'
-    );
-
-    return `
-      <tr>
-        <td><b>${pad(r.number)}</b></td>
-        <td>${esc(r.buyer_name)}</td>
-        <td>${esc(r.phone)}</td>
-        <td>
-          <span class="pill ${r.payment_status}">
-            ${estado}
-          </span>
-        </td>
-
-        <td>
-          <a target="_blank"
-             rel="noopener"
-             href="https://wa.me/${whatsapp}?text=${mensaje}">
-             Enviar
-          </a>
-        </td>
-
-        <td>
-          <div class="actions">
-            <button class="secondary"
-              data-toggle="${r.number}">
-              ${r.payment_status==='paid'?'Pendiente':'Pagado'}
-            </button>
-
-            <button class="danger"
-              data-delete="${r.number}">
-              Borrar
-            </button>
-          </div>
-        </td>
-      </tr>
-    `;
-
-  }).join('');
-
-  $('empty').textContent = list.length
-    ? ''
-    : 'No hay registros para mostrar.';
-
-  document.querySelectorAll('[data-toggle]')
-    .forEach(b=>{
-      b.onclick=()=>togglePayment(
-        Number(b.dataset.toggle)
-      );
-    });
-
-  document.querySelectorAll('[data-delete]')
-    .forEach(b=>{
-      b.onclick=()=>deleteTicket(
-        Number(b.dataset.delete)
-      );
-    });
-
+  renderParticipants();
+  renderBroadcast();
 }
 
 // CUADRÍCULA DE NÚMEROS
@@ -1272,54 +1283,303 @@ $('ticketForm').onsubmit = async e => {
 
 };
 
-// CAMBIAR ESTADO DE PAGO
-
-async function togglePayment(n){
-
-  const r=rows.find(x=>x.number===n);
-
-  if(!r) return;
-
-  const {error}=await db
-    .from('tickets')
-    .update({
-      payment_status:
-        r.payment_status==='paid'
-          ? 'pending'
-          : 'paid'
-    })
-    .eq('number',n);
-
-  if(error){
-    alert(error.message);
-  }else{
-    await loadRows();
-  }
-
+// PARTICIPANTES AGRUPADOS
+const normalizeName = v => String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
+function whatsappPhone(value){
+  let v=String(value??'').trim();
+  let n=v.replace(/\D/g,'');
+  if(v.startsWith('00')) n=n.slice(2);
+  else if(!v.startsWith('+') && n.length===10) n='1'+n; // formato local dominicano/NANP
+  return /^[1-9]\d{10,14}$/.test(n)?n:'';
 }
-
-// BORRAR COMPRADOR
-
-async function deleteTicket(n){
-
-  if(!confirm(
-    '¿Seguro que deseas borrar el número '+pad(n)+'?'
-  )){
+function phoneKey(v){return whatsappPhone(v)||String(v??'').trim().replace(/[^\d]/g,'')||String(v??'').trim().toLowerCase()}
+function participantKey(r){return JSON.stringify([normalizeName(r.buyer_name),phoneKey(r.phone)])}
+function makeGroups(source=rows){
+  const map=new Map();
+  for(const r of source){
+    const key=participantKey(r);
+    if(!map.has(key))map.set(key,{key,name:r.buyer_name||'Sin nombre',phone:r.phone||'',rows:[]});
+    map.get(key).rows.push(r);
+  }
+  return [...map.values()].map(g=>{
+    g.rows.sort((a,b)=>a.number-b.number);
+    g.id=g.rows[0].number;
+    g.paid=g.rows.filter(r=>r.payment_status==='paid');
+    g.pending=g.rows.filter(r=>r.payment_status!=='paid');
+    return g;
+  }).sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base'})||a.id-b.id);
+}
+const groupById = id => makeGroups().find(g=>g.id===Number(id));
+const groupByKey = key => makeGroups().find(g=>g.key===key);
+const sumPrices = rs => rs.reduce((s,r)=>s+Number(r.price??100),0);
+function groupMessage(g){
+  const parts=['Hola '+g.name+', estos son tus números de Rifas Master:'];
+  if(g.paid.length)parts.push('Pagados: '+g.paid.map(r=>pad(r.number)).join(', '));
+  if(g.pending.length)parts.push('Pendientes: '+g.pending.map(r=>pad(r.number)).join(', '));
+  parts.push('Total: '+money(sumPrices(g.rows))+'. Pendiente: '+money(sumPrices(g.pending))+'. ¡Gracias por participar!');
+  return parts.join('\n');
+}
+const waUrl=(phone,msg)=>'https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
+let participantBusy=false,editKey=null,deleteKey=null;
+function renderParticipants(){
+  const root=$('tickets');
+  $('broadcastToggle').disabled=!rowsLoaded;
+  if(!rowsLoaded){
+    root.innerHTML='';
+    $('empty').textContent='Cargando participantes...';
     return;
   }
-
-  const {error}=await db
-    .from('tickets')
-    .delete()
-    .eq('number',n);
-
-  if(error){
-    alert(error.message);
-  }else{
-    await loadRows();
-  }
-
+  const q=normalizeName($('search').value);
+  const qPhone=q.replace(/\D/g,'');
+  const f=$('filter').value;
+  const groups=makeGroups().filter(g=>{
+    const found=!q||normalizeName(g.name).includes(q)||normalizeName(g.phone).includes(q)||
+      (qPhone&&/^[\d+()\-\s]+$/.test(q)&&phoneKey(g.phone).includes(qPhone))||
+      g.rows.some(r=>pad(r.number).includes(q)||String(r.number).includes(q));
+    return found&&(f==='all'||(f==='paid'?g.paid.length:g.pending.length));
+  });
+  root.innerHTML=groups.map(g=>{
+    const phone=whatsappPhone(g.phone);
+    const chips=g.rows.map(r=>'<span class="ticket-chip '+r.payment_status+'" title="'+(r.payment_status==='paid'?'Pagado':'Pendiente')+'">'+pad(r.number)+'</span>').join('');
+    const busy=participantBusy?' disabled':'';
+    const paidDisabled=(participantBusy||!g.pending.length)?' disabled':'';
+    const pendingDisabled=(participantBusy||!g.paid.length)?' disabled':'';
+    return '<article class="participant" data-person="'+g.id+'">'+
+      '<div><div class="person-name">'+esc(g.name)+'</div><div class="person-phone muted">'+esc(g.phone||'Sin teléfono')+'</div>'+
+      '<div class="muted" style="font-size:12px;margin-top:5px">'+g.rows.length+' número'+(g.rows.length===1?'':'s')+'</div></div>'+
+      '<div><div class="ticket-chips">'+chips+'</div><div class="person-totals"><span> Total: <b>'+money(sumPrices(g.rows))+'</b></span><span class="green">Pagado: '+money(sumPrices(g.paid))+'</span><span class="amber">Pendiente: '+money(sumPrices(g.pending))+'</span></div></div>'+
+      '<div class="person-actions"><button type="button" data-action="paid"'+paidDisabled+'>Pagado</button><button type="button" class="pending-action" data-action="pending"'+pendingDisabled+'>Pendiente</button><button type="button" class="edit-action" data-action="edit"'+busy+'>Editar</button><button type="button" class="danger" data-action="delete"'+busy+'>Borrar</button>'+
+      (phone?'<a class="wa" href="'+esc(waUrl(phone,groupMessage(g)))+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'<span class="wa-disabled">Teléfono no válido para WhatsApp</span>')+'</div></article>';
+  }).join('');
+  $('empty').textContent=groups.length?groups.length+' participante'+(groups.length===1?'':'s'):'No hay participantes para mostrar.';
 }
+$('tickets').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-action]');
+  if(!b||b.disabled||participantBusy||!rowsLoaded)return;
+  const g=groupById(b.closest('[data-person]').dataset.person);
+  if(!g)return;
+  const action=b.dataset.action;
+  if(action==='edit')openEdit(g);
+  else if(action==='delete')openDelete(g);
+  else if(action==='paid'||action==='pending'){
+    const target=action==='paid'?g.pending:g.paid;
+    if(!target.length)return;
+    if(target.length>1&&!confirm('¿Marcar '+target.length+' números de '+g.name+' como '+(action==='paid'?'pagados':'pendientes')+'?'))return;
+    runMutation(()=>db.from('tickets').update({payment_status:action}).in('number',target.map(r=>r.number)).select('number'),target.length,'participantError');
+  }
+});
+async function runMutation(request,expected,errorId){
+  if(!rowsLoaded||participantBusy)return false;
+  participantBusy=true;
+  $(errorId).textContent='';
+  renderParticipants();
+  for(const el of document.querySelectorAll('#editDialog button,#deleteDialog button'))el.disabled=true;
+  let succeeded=false,errorText='';
+  try{
+    const {data,error}=await request();
+    if(error)throw error;
+    if(!Array.isArray(data)||data.length!==expected)throw new Error('No se pudo confirmar el cambio de todos los números. Revisa los datos actualizados.');
+    succeeded=true;
+  }catch(e){errorText='Error: '+(e.message||e);}
+  finally{
+    try{await loadRows()}catch(e){errorText+=(errorText?' · ':'')+'No se pudieron recargar los datos: '+e.message}
+    participantBusy=false;
+    renderParticipants();
+    for(const el of document.querySelectorAll('#editDialog button,#deleteDialog button'))el.disabled=false;
+    $(errorId).textContent=errorText;
+  }
+  return succeeded;
+}
+function openEdit(g){
+  editKey=g.key;
+  $('editName').value=g.name;
+  $('editPhone').value=g.phone;
+  $('editError').textContent='';
+  renderEditTickets(g);
+  $('editDialog').showModal();
+}
+function renderEditTickets(g){
+  $('editTickets').innerHTML=g.rows.map(r=>'<div class="edit-ticket" data-edit-number="'+r.number+'"><div class="edit-ticket-summary"><b>'+pad(r.number)+'</b><span class="'+(r.payment_status==='paid'?'green':'amber')+'" style="font-size:12px">'+(r.payment_status==='paid'?'Pagado':'Pendiente')+'</span></div><button type="button" class="secondary" data-edit-action="status">Marcar '+(r.payment_status==='paid'?'pendiente':'pagado')+'</button><button type="button" class="edit-action" data-edit-action="number">Cambiar número</button></div>').join('');
+}
+$('editClose').onclick=()=>{if(!participantBusy)$('editDialog').close()};
+$('editForm').onsubmit=async e=>{
+  e.preventDefault();
+  const g=groupByKey(editKey);
+  const name=$('editName').value.trim(),phone=$('editPhone').value.trim();
+  if(!g||!name||!phone)return;
+  const newKey=participantKey({buyer_name:name,phone});
+  if(newKey!==g.key&&groupByKey(newKey)&&!confirm('Ya existe un participante con ese nombre y teléfono. ¿Unir sus números?'))return;
+  const ok=await runMutation(()=>db.from('tickets').update({buyer_name:name,phone}).in('number',g.rows.map(r=>r.number)).select('number'),g.rows.length,'editError');
+  if(ok)$('editDialog').close();
+};
+$('editTickets').onclick=async e=>{
+  const b=e.target.closest('button[data-edit-action]');
+  if(!b||participantBusy||!rowsLoaded)return;
+  const g=groupByKey(editKey);
+  if(!g)return;
+  const n=Number(b.closest('[data-edit-number]').dataset.editNumber);
+  const r=g.rows.find(x=>x.number===n);
+  if(!r)return;
+  let payload;
+  if(b.dataset.editAction==='status')payload={payment_status:r.payment_status==='paid'?'pending':'paid'};
+  else{
+    const value=prompt('Nuevo número disponible (0000–3099):',pad(n));
+    if(value===null)return;
+    const raw=value.trim(),next=Number(raw);
+    if(!/^\d{1,4}$/.test(raw)||!validNumber(next)){$('editError').textContent='Introduce un número válido.';return}
+    if(next===n)return;
+    if(statusOf(next)!=='available'||selected.has(next)){$('editError').textContent='Ese número no está disponible.';return}
+    if(!confirm('¿Cambiar '+pad(n)+' por '+pad(next)+'?'))return;
+    payload={number:next};
+  }
+  await runMutation(()=>db.from('tickets').update(payload).eq('number',n).select('number'),1,'editError');
+  const updated=groupByKey(editKey);
+  if(updated)renderEditTickets(updated);
+};
+function openDelete(g){
+  deleteKey=g.key;
+  $('deleteName').textContent=g.name;
+  $('deleteError').textContent='';
+  $('deleteTickets').innerHTML=g.rows.map(r=>'<label class="recipient"><input type="checkbox" value="'+r.number+'"><span class="recipient-info">'+pad(r.number)+' · '+(r.payment_status==='paid'?'Pagado':'Pendiente')+'</span></label>').join('');
+  $('deleteDialog').showModal();
+  updateDeleteCount();
+}
+const deleteChecks=()=>[...$('deleteTickets').querySelectorAll('input[type=checkbox]')];
+function updateDeleteCount(){
+  const n=deleteChecks().filter(el=>el.checked).length;
+  $('deleteConfirm').disabled=!n||participantBusy;
+  $('deleteConfirm').textContent='Borrar '+n+' número'+(n===1?'':'s');
+}
+$('deleteClose').onclick=()=>{if(!participantBusy)$('deleteDialog').close()};
+$('deleteAll').onclick=()=>{deleteChecks().forEach(el=>el.checked=true);updateDeleteCount()};
+$('deleteNone').onclick=()=>{deleteChecks().forEach(el=>el.checked=false);updateDeleteCount()};
+$('deleteTickets').onchange=updateDeleteCount;
+$('deleteConfirm').onclick=async()=>{
+  const g=groupByKey(deleteKey);
+  if(!g||participantBusy)return;
+  const nums=deleteChecks().filter(el=>el.checked).map(el=>Number(el.value)).filter(n=>g.rows.some(r=>r.number===n));
+  if(!nums.length||!confirm('¿Borrar definitivamente '+nums.length+' número(s) de '+g.name+'? Volverán a quedar disponibles.'))return;
+  const ok=await runMutation(()=>db.from('tickets').delete().in('number',nums).select('number'),nums.length,'deleteError');
+  if(ok)$('deleteDialog').close();
+  else updateDeleteCount();
+};
+for(const id of ['editDialog','deleteDialog'])$(id).addEventListener('cancel',e=>{if(participantBusy)e.preventDefault()});
+
+// AVISOS DE WHATSAPP: un contacto por teléfono; envío y confirmación manual.
+const DEFAULT_NOTICE=$('broadcastMessage').value;
+let chosenContacts=null,confirmedContacts=new Set(),openedContact=null;
+function makeContacts(){
+  const map=new Map();
+  for(const g of makeGroups()){
+    const phone=whatsappPhone(g.phone);
+    if(!phone)continue;
+    if(!map.has(phone))map.set(phone,{phone,names:[],rows:[]});
+    const c=map.get(phone);
+    c.names.push(g.name);
+    c.rows.push(...g.rows);
+  }
+  return [...map.values()].sort((a,b)=>a.names[0].localeCompare(b.names[0],'es'));
+}
+function visibleContacts(){
+  const q=normalizeName($('recipientSearch').value),f=$('recipientFilter').value;
+  return makeContacts().filter(c=>(!q||normalizeName(c.names.join(' ')).includes(q)||c.phone.includes(q.replace(/[+()\-\s]/g,'')))&&
+    (f==='all'||c.rows.some(r=>r.payment_status===f)));
+}
+function renderBroadcast(){
+  if($('broadcastPanel').hidden)return;
+  if(!rowsLoaded){
+    $('recipients').innerHTML='';
+    $('recipientCount').textContent='Cargando contactos...';
+    $('sendNext').disabled=true;
+    $('confirmSent').disabled=true;
+    return;
+  }
+  const all=makeContacts();
+  if(chosenContacts===null)chosenContacts=new Set(all.map(c=>c.phone));
+  const currentSet=new Set(all.map(c=>c.phone));
+  for(const n of chosenContacts)if(!currentSet.has(n))chosenContacts.delete(n);
+  for(const n of confirmedContacts)if(!currentSet.has(n))confirmedContacts.delete(n);
+  if(openedContact&&(!currentSet.has(openedContact)||!chosenContacts.has(openedContact)))openedContact=null;
+  const view=visibleContacts();
+  const selectedList=all.filter(c=>chosenContacts.has(c.phone));
+  const sent=selectedList.filter(c=>confirmedContacts.has(c.phone)).length;
+  const ready=selectedList.length-sent;
+  const canSend=!!$('broadcastMessage').value.trim();
+  const invalid=makeGroups().filter(g=>!whatsappPhone(g.phone)).length;
+  $('recipientCount').textContent=selectedList.length+' seleccionados · '+(all.length-selectedList.length)+' excluidos · '+sent+' confirmados · '+ready+' por enviar'+(invalid?' · '+invalid+' participante(s) sin teléfono válido':'');
+  $('recipients').innerHTML=view.map(c=>{
+    const checked=chosenContacts.has(c.phone);
+    const done=confirmedContacts.has(c.phone);
+    return '<div class="recipient"><input type="checkbox" id="contact-'+c.phone+'" data-contact="'+c.phone+'"'+(checked?' checked':'')+'><label class="recipient-info" for="contact-'+c.phone+'">'+esc(c.names.join(' / '))+'<small>+'+c.phone+' · '+c.rows.length+' número(s)'+(done?' · Envío confirmado':'')+'</small></label><button type="button" data-open-contact="'+c.phone+'"'+(!checked||done||!canSend?' disabled':'')+' class="'+(done?'wasent':'secondary')+'">'+(done?'Confirmado':'Abrir WhatsApp')+'</button></div>';
+  }).join('')||'<p class="muted" style="padding:10px">No hay contactos que coincidan.</p>';
+  $('sendNext').disabled=!ready||!canSend||!!openedContact;
+  $('confirmSent').disabled=!openedContact;
+  $('broadcastStatus').hidden=!openedContact;
+  if(openedContact){
+    const c=all.find(c=>c.phone===openedContact);
+    $('broadcastStatus').textContent='Abriendo WhatsApp para '+c.names.join(' / ')+'. Si no se abre, pulsa su botón nuevamente. Confirma únicamente después de enviarlo.';
+  }
+}
+$('broadcastToggle').onclick=()=>{
+  if(!rowsLoaded)return;
+  $('broadcastPanel').hidden=false;
+  renderBroadcast();
+  $('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});
+};
+$('broadcastClose').onclick=()=>{$('broadcastPanel').hidden=true};
+$('recipientSearch').oninput=renderBroadcast;
+$('recipientFilter').onchange=renderBroadcast;
+$('recipientClearSearch').onclick=()=>{$('recipientSearch').value='';$('recipientFilter').value='all';renderBroadcast()};
+$('recipientSelectAll').onclick=()=>{if(!rowsLoaded)return;visibleContacts().forEach(c=>chosenContacts.add(c.phone));renderBroadcast()};
+$('recipientDeselect').onclick=()=>{if(!rowsLoaded)return;visibleContacts().forEach(c=>chosenContacts.delete(c.phone));renderBroadcast()};
+$('recipientDeselectAll').onclick=()=>{chosenContacts=new Set();renderBroadcast()};
+$('recipients').onchange=e=>{
+  const n=e.target.dataset.contact;
+  if(!n||!rowsLoaded)return;
+  if(e.target.checked)chosenContacts.add(n);else chosenContacts.delete(n);
+  renderBroadcast();
+};
+function openContact(phone){
+  if(!rowsLoaded||!chosenContacts?.has(phone)||confirmedContacts.has(phone)||!makeContacts().some(c=>c.phone===phone))return;
+  const msg=$('broadcastMessage').value.trim();
+  if(!msg)return;
+  if(openedContact&&openedContact!==phone&&!confirm('El chat anterior aún no está confirmado. ¿Abrir otro sin marcarlo como enviado?'))return;
+  window.open(waUrl(phone,msg),'_blank','noopener,noreferrer');
+  openedContact=phone;
+  renderBroadcast();
+}
+$('recipients').onclick=e=>{
+  const b=e.target.closest('button[data-open-contact]');
+  if(b&&!b.disabled)openContact(b.dataset.openContact);
+};
+$('sendNext').onclick=()=>{
+  const c=makeContacts().find(c=>chosenContacts?.has(c.phone)&&!confirmedContacts.has(c.phone));
+  if(c)openContact(c.phone);
+};
+$('confirmSent').onclick=()=>{
+  if(!openedContact)return;
+  confirmedContacts.add(openedContact);
+  openedContact=null;
+  renderBroadcast();
+};
+$('broadcastMessage').oninput=()=>{
+  if(confirmedContacts.size||openedContact){
+    confirmedContacts.clear();openedContact=null;
+    $('broadcastStatus').textContent='El mensaje cambió. Se reiniciaron las confirmaciones.';
+  }
+  renderBroadcast();
+};
+function resetParticipantUI(){
+  participantBusy=false;editKey=null;deleteKey=null;
+  chosenContacts=null;confirmedContacts.clear();openedContact=null;
+  $('broadcastPanel').hidden=true;
+  $('broadcastMessage').value=DEFAULT_NOTICE;
+  $('recipientSearch').value='';$('recipientFilter').value='all';
+  $('recipients').innerHTML='';$('tickets').innerHTML='';
+  for(const id of ['editDialog','deleteDialog'])if($(id).open)$(id).close();
+  $('editName').value='';$('editPhone').value='';$('editTickets').innerHTML='';$('deleteTickets').innerHTML='';
+}
+
 
 // GANADORES
 
