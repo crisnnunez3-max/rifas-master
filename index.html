@@ -377,12 +377,12 @@ dialog::backdrop{background:#000a}
 @media(max-width:560px){.participant{grid-template-columns:1fr;padding:12px;gap:10px}.person-actions{grid-column:1;grid-template-columns:1fr 1fr}.person-actions .wa,.person-actions .wa-disabled{grid-column:1/-1}.recipient{flex-wrap:wrap}.recipient-info{flex-basis:calc(100% - 40px)}.recipient button{margin-left:28px}.edit-ticket{grid-template-columns:1fr 1fr}.edit-ticket-summary{grid-column:1/-1}}
 
  
-#tombolaScreen{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:radial-gradient(ellipse at 50% 40%,#292333 0%,#10131e 60%,#090b11 100%);color:#fff;overflow:auto}
-#tombolaScreen::backdrop{background:#090b11}
+:is(#tombolaScreen,#practiceScreen){position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:radial-gradient(ellipse at 50% 40%,#292333 0%,#10131e 60%,#090b11 100%);color:#fff;overflow:auto}
+:is(#tombolaScreen,#practiceScreen)::backdrop{background:#090b11}
 .tombola-shell{max-width:880px;margin:auto;padding:24px;text-align:center;box-sizing:border-box}
 .tombola-top{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#e9c46a;font-weight:bold;letter-spacing:1px}
 .tombola-top button{width:auto;font-size:12px}
-#tombolaTitle{font-size:clamp(30px,6vw,58px);margin:24px 0 8px;color:#f5d78e}
+:is(#tombolaTitle,#practiceTitle){font-size:clamp(30px,6vw,58px);margin:24px 0 8px;color:#f5d78e}
 .tombola-label{font-size:14px;color:#c2c6d3;line-height:1.5}
 .tombola-prizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0}
 .tombola-prizes article{border:1px solid #80683c;border-radius:14px;padding:12px;background:#171c27;overflow-wrap:anywhere}
@@ -397,12 +397,20 @@ dialog::backdrop{background:#000a}
 .drum.spinning .drum-balls{animation:drumShake .45s linear infinite}
 @keyframes drumShake{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-14px) rotate(10deg)}}
 .tombola-number{font-size:clamp(48px,10vw,95px);font-weight:800;letter-spacing:.07em;color:#f5d78e;font-variant-numeric:tabular-nums}
-#tombolaSpin{max-width:430px;background:linear-gradient(120deg,#e9c46a,#f3d995);color:#222;font-size:19px}
-#tombolaStatus{min-height:24px;color:#f5d78e}
+:is(#tombolaSpin,#practiceSpin){max-width:430px;background:linear-gradient(120deg,#e9c46a,#f3d995);color:#222;font-size:19px}
+:is(#tombolaStatus,#practiceStatus){min-height:24px;color:#f5d78e}
 @media(max-width:560px){.tombola-shell{padding:15px}.tombola-top span{display:none}.tombola-prizes article{padding:8px;font-size:12px}.tombola-prizes strong{font-size:20px}.drum{height:165px}}
 @media(prefers-reduced-motion:reduce){.drum.spinning .drum-balls{animation:none}}
-#tombolaConfetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}#tombolaConfetti i{position:absolute;top:-25px;width:8px;height:14px;animation:confettiDrop 2.6s ease-in forwards}@keyframes confettiDrop{to{transform:translateY(110vh) rotate(700deg);opacity:0}}@media(prefers-reduced-motion:reduce){#tombolaConfetti{display:none}}
-@keyframes awardGlow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.14);opacity:.65}}#prizeSeal.revealing{animation:awardGlow .8s ease-in-out infinite}@media(prefers-reduced-motion:reduce){#prizeSeal.revealing{animation:none}}
+:is(#tombolaConfetti,#practiceConfetti){position:fixed;inset:0;pointer-events:none;overflow:hidden}:is(#tombolaConfetti,#practiceConfetti) i{position:absolute;top:-25px;width:8px;height:14px;animation:confettiDrop 2.6s ease-in forwards}@keyframes confettiDrop{to{transform:translateY(110vh) rotate(700deg);opacity:0}}@media(prefers-reduced-motion:reduce){:is(#tombolaConfetti,#practiceConfetti){display:none}}
+@keyframes awardGlow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.14);opacity:.65}}:is(#prizeSeal,#practiceSeal).revealing{animation:awardGlow .8s ease-in-out infinite}@media(prefers-reduced-motion:reduce){:is(#prizeSeal,#practiceSeal).revealing{animation:none}}
+/* Encabezado y aclaración del modo de reproducción, visibles también en móvil. */
+.practice-brand{display:flex;flex-direction:column;gap:3px;align-items:center;letter-spacing:.5px}
+.practice-caption{font-size:12px;font-weight:700;letter-spacing:0;line-height:1.4;color:#f5d78e}
+@media(max-width:560px){#practiceScreen .tombola-top{flex-wrap:wrap;justify-content:center}#practiceScreen .practice-brand{order:-1;flex-basis:100%;margin-bottom:3px}}
+/* Aclaración de la presentación pública, visible incluso en móvil. */
+.public-brand{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px;align-items:center;letter-spacing:.5px}
+.public-caption{color:#d7dce5;font-size:12px;font-weight:700;letter-spacing:0;line-height:1.5;max-width:460px;overflow-wrap:anywhere;text-align:center}
+@media(max-width:560px){#tombolaScreen .tombola-top{flex-wrap:wrap;justify-content:center}#tombolaScreen .public-brand{order:-1;flex-basis:100%;margin-bottom:4px}}
 </style>
 </head>
 
@@ -446,6 +454,8 @@ dialog::backdrop{background:#000a}
       <button id="settingsToggle" class="gear-button">
         ⚙ Ajustes
       </button>
+
+      <button id="openTombola" class="gear-button" type="button" title="Presentación pública de premios" aria-label="LL: presentación pública de premios" disabled>LL</button>
 
       <button id="logout" class="secondary">
         Cerrar sesión
@@ -527,13 +537,26 @@ dialog::backdrop{background:#000a}
 
   <section class="panel winner-panel">
     <h2>Premios de la rifa</h2>
-    <button id="openTombola" type="button" disabled>Ver tómbola</button>
+    <button id="openPrizeAdmin" type="button" disabled>Ver tómbola privada</button>
   </section>
-  <dialog id="tombolaScreen" aria-labelledby="tombolaTitle">
+  <dialog id="practiceScreen" aria-labelledby="practiceTitle">
     <div class="tombola-shell">
-      <div class="tombola-top"><button id="tombolaBack" class="secondary" type="button">← Volver</button><span>RIFAS MASTER</span><button id="tombolaFull" class="secondary" type="button" aria-pressed="false">Pantalla completa</button></div>
+      <div class="tombola-top"><button id="practiceBack" class="secondary" type="button">← Volver</button><div class="practice-brand">RIFAS MASTER<div class="practice-caption">Ensayo de resultados</div></div><button id="practiceFull" class="secondary" type="button" aria-pressed="false">Pantalla completa</button></div>
+      <h1 id="practiceTitle">Tómbola de boletos</h1>
+      <div id="practicePrizes" class="tombola-prizes"></div>
+      <h2 id="practicePrizeTitle" style="font-size:30px;color:#f5d78e;margin:24px 0 5px"></h2>
+      <p id="practiceEligible" class="tombola-label" role="status"></p>
+      <div class="drum-stand" aria-hidden="true"><div class="drum" id="practiceSeal"><div class="drum-balls"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><div class="drum-grid"></div></div><div class="drum-base"></div></div>
+      <div id="practiceNumber" class="tombola-number" aria-live="polite">— — — —</div><h2 id="practiceName"></h2>
+      <button id="practiceSpin" type="button">Mostrar resultado</button>
+      <p id="practiceStatus" role="status"></p><div id="practiceConfetti" aria-hidden="true"></div>
+      <p class="tombola-label">Resultados oficiales ya registrados · Esta reproducción no realiza un nuevo sorteo.</p>
+    </div>
+  </dialog>
+  <dialog id="tombolaScreen" aria-labelledby="tombolaTitle" aria-describedby="publicMethod">
+    <div class="tombola-shell">
+      <div class="tombola-top"><button id="tombolaBack" class="secondary" type="button">← Volver</button><div class="public-brand">RIFAS MASTER<div id="publicMethod" class="public-caption">Ganadores preseleccionados</div></div><button id="tombolaFull" class="secondary" type="button" aria-pressed="false">Pantalla completa</button></div>
       <h1 id="tombolaTitle">Tómbola de boletos</h1>
-      <p style="margin:0 0 12px;color:#f5d78e;font-size:14px;font-weight:700;line-height:1.5">Ganadores preseleccionados · Boleto pagado elegido al azar de cada ganador</p>
       <div id="tombolaPrizes" class="tombola-prizes"></div>
       <h2 id="tombolaPrizeTitle" style="font-size:30px;color:#f5d78e;margin:24px 0 5px"></h2>
       <p id="tombolaEligible" class="tombola-label" role="status"></p>
@@ -879,6 +902,8 @@ function showApp(on,session=null){
 
     $('settingsPanel').hidden = true;
     closeTombola();
+    closePractice();
+    $('openPrizeAdmin').disabled = true;
     $('openTombola').disabled = true;
 
     updateSelectionInfo();
@@ -976,6 +1001,7 @@ async function loadRows(){
   updateSelectionInfo();
 
   $('openTombola').disabled = true;
+  $('openPrizeAdmin').disabled = true;
   $('summaryStatus').textContent = 'Actualizando registros...';
 
   const data = [];
@@ -1039,6 +1065,7 @@ async function loadRows(){
   updateSelectionInfo();
 
   $('openTombola').disabled = false;
+  $('openPrizeAdmin').disabled = false;
 
   render();
   renderGrid();
@@ -1967,6 +1994,88 @@ let tombolaTimer=null,tombolaBusy=false,prizeIndex=2,revealed=new Set();
 function readResults(){
  try{const x=JSON.parse(localStorage.getItem(WINNER_KEY)||'null');return Array.from({length:3},(_,i)=>{const t=x?.results?.[i];return t&&validNumber(t.number)?t:null;});}catch{return [null,null,null];}
 }
+// ENSAYO: reproducción en memoria de resultados oficiales ya registrados; sin sortear ni guardar.
+let practicePrize=2, practiceResults=[null,null,null], practiceBusy=false, practiceTimer=null, practiceFullscreen=false;
+function practiceRecorded(i){
+ return rowsLoaded?readResults()[i]:null;
+}
+function renderPractice(){
+ const r=practiceResults[practicePrize];
+ $('practicePrizes').innerHTML=[2,1,0].map(j=>'<article>'+esc(PRIZES[j])+'<p>'+esc(practiceResults[j]?.name||'Pendiente')+'</p><strong>'+(practiceResults[j]?pad(practiceResults[j].number):'—')+'</strong></article>').join('');
+ $('practicePrizeTitle').textContent=PRIZES[practicePrize];
+ $('practiceNumber').textContent=r?pad(r.number):'— — — —';
+ $('practiceName').textContent=r?r.name:'';
+ $('practiceEligible').textContent=r?'Resultado oficial registrado.':(practiceRecorded(practicePrize)?'Resultado disponible para reproducir.':'Este premio todavía no tiene un resultado registrado.');
+ $('practiceSpin').disabled=practiceBusy;
+ $('practiceSpin').textContent=r?(practicePrize>0?'Siguiente premio':'Reiniciar ensayo'):'Mostrar resultado';
+}
+function resetPractice(){
+ clearTimeout(practiceTimer);practiceTimer=null;practiceBusy=false;practicePrize=2;practiceResults=[null,null,null];
+ $('practiceSeal').classList.remove('spinning');
+ $('practiceConfetti').replaceChildren();
+ $('practiceStatus').textContent='';
+ renderPractice();
+}
+function closePractice(){
+ resetPractice();
+ if($('practiceScreen').open)$('practiceScreen').close();
+}
+function celebratePractice(){
+ const c=$('practiceConfetti');c.replaceChildren();
+ for(let i=0;i<48;i++){const el=document.createElement('i');el.style.left=(Math.random()*100)+'%';el.style.background=['#e9c46a','#fafafa','#4ade80'][i%3];el.style.animationDelay=(Math.random()*.5)+'s';c.append(el);}
+ setTimeout(()=>c.replaceChildren(),3200);
+}
+$('openPrizeAdmin').onclick=()=>{
+ if(!rowsLoaded)return;
+ resetPractice();$('practiceScreen').showModal();
+};
+$('practiceBack').onclick=closePractice;
+$('practiceScreen').addEventListener('cancel',e=>{e.preventDefault();closePractice();});
+$('practiceScreen').addEventListener('close',()=>{
+ resetPractice();
+ if(practiceFullscreen)leavePresentationFullscreen().catch(()=>{});
+ practiceFullscreen=false;
+});
+$('practiceSpin').onclick=()=>{
+ if(practiceBusy||!$('practiceScreen').open)return;
+ if(practiceResults[practicePrize]){
+  if(practicePrize===0)resetPractice();
+  else{practicePrize--;$('practiceStatus').textContent='';renderPractice();}
+  return;
+ }
+ const i=practicePrize;
+ const chosen=practiceRecorded(i);
+ if(!chosen){$('practiceStatus').textContent='Primero debe existir un resultado oficial registrado para este premio.';return;}
+ practiceBusy=true;renderPractice();$('practiceStatus').textContent='Reproduciendo resultado registrado…';
+ $('practiceSeal').classList.add('spinning');
+ practiceTimer=setTimeout(()=>{
+  if(!$('practiceScreen').open)return;
+  practiceBusy=false;practiceTimer=null;$('practiceSeal').classList.remove('spinning');
+  const current=practiceRecorded(i);
+  if(!current||current.number!==chosen.number||current.buyer_name!==chosen.buyer_name){$('practiceStatus').textContent='El resultado registrado cambió. Intenta reproducirlo nuevamente.';renderPractice();return;}
+  practiceResults[i]={number:chosen.number,name:chosen.buyer_name||'Sin nombre'};
+  $('practiceStatus').textContent='¡Felicidades! (ensayo)';renderPractice();celebratePractice();
+ },2800);
+};
+function syncPracticeFullscreen(){
+ const active=!!currentFullscreen();
+ $('practiceFull').textContent=active?'Salir de pantalla completa':'Pantalla completa';
+ $('practiceFull').setAttribute('aria-pressed',String(active));
+ if(!active)practiceFullscreen=false;
+}
+document.addEventListener('fullscreenchange',syncPracticeFullscreen);
+document.addEventListener('webkitfullscreenchange',syncPracticeFullscreen);
+$('practiceFull').onclick=async()=>{
+ try{
+  if(currentFullscreen()){await leavePresentationFullscreen();practiceFullscreen=false;}
+  else{
+   const root=document.documentElement, enter=root.requestFullscreen||root.webkitRequestFullscreen;
+   if(!enter)throw new Error('fullscreen unavailable');
+   await enter.call(root);practiceFullscreen=!!currentFullscreen();
+  }
+  syncPracticeFullscreen();
+ }catch{$('practiceStatus').textContent='El navegador no permite pantalla completa. En Windows puedes pulsar F11.';}
+};
 function eligiblePresentation(i){
  const name=presentationNames[i];
  if(!name)return {error:'Primer premio pendiente de definir.'};
@@ -1983,7 +2092,7 @@ function updateTombola(){
  $('tombolaPrizeTitle').textContent=PRIZES[prizeIndex];
  $('tombolaNumber').textContent=r?pad(r.number):'— — — —';
  $('tombolaName').textContent=r?r.buyer_name:'';
- $('tombolaEligible').textContent=r?'Resultado presentado.':!rowsLoaded?'Esperando registros.':!presentationNames[prizeIndex]?'Pendiente de definir.':'Listo para elegir el boleto.';
+ $('tombolaEligible').textContent=r?'Resultado presentado.':!rowsLoaded?'Esperando registros.':!presentationNames[prizeIndex]?'Pendiente de definir.':'';
  $('tombolaSpin').disabled=!rowsLoaded||(!r&&!presentationNames[prizeIndex])||(!!r&&prizeIndex===0);
  $('tombolaSpin').textContent=r?(prizeIndex>0?'Siguiente premio':'Presentación finalizada'):'Girar tómbola';
 }
