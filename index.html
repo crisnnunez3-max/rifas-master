@@ -1962,7 +1962,7 @@ function resetParticipantUI(){
 
 
 // PRESENTACIÓN: el nombre del ganador está preseleccionado; no simula un sorteo general.
-const presentationNames=['','Felix Marte','Wally Moran'];
+const presentationNames=['Juan Cotua','Felix Marte','Wally Moran'];
 let tombolaTimer=null,tombolaBusy=false,prizeIndex=2,revealed=new Set();
 function readResults(){
  try{const x=JSON.parse(localStorage.getItem(WINNER_KEY)||'null');return Array.from({length:3},(_,i)=>{const t=x?.results?.[i];return t&&validNumber(t.number)?t:null;});}catch{return [null,null,null];}
