@@ -533,7 +533,7 @@ dialog::backdrop{background:#000a}
     <div class="tombola-shell">
       <div class="tombola-top"><button id="tombolaBack" class="secondary" type="button">← Volver</button><span>RIFAS MASTER</span><button id="tombolaFull" class="secondary" type="button" aria-pressed="false">Pantalla completa</button></div>
       <h1 id="tombolaTitle">Tómbola de boletos</h1>
-      <p class="tombola-label">Ganadores preseleccionados manualmente. Se elige al azar un boleto pagado de cada persona; no es un sorteo entre todos los participantes.</p>
+      <p style="margin:0 0 12px;color:#f5d78e;font-size:14px;font-weight:700;line-height:1.5">Ganadores preseleccionados · Boleto pagado elegido al azar de cada ganador</p>
       <div id="tombolaPrizes" class="tombola-prizes"></div>
       <h2 id="tombolaPrizeTitle" style="font-size:30px;color:#f5d78e;margin:24px 0 5px"></h2>
       <p id="tombolaEligible" class="tombola-label" role="status"></p>
@@ -697,7 +697,17 @@ dialog::backdrop{background:#000a}
     </div>
     <label for="broadcastMessage">Mensaje del aviso</label>
     <textarea id="broadcastMessage" rows="5" maxlength="2000">Saludos y bendiciones. Les informamos que nuestra rifa ha sido reprogramada para el jueves 31 de diciembre de 2026. Todos los números adquiridos mantienen su validez. Les agradecemos su comprensión y apoyo. ¡Mucha suerte y Dios les bendiga!</textarea>
-    <p class="muted">Desmarca a quienes no quieras avisar. Cada teléfono aparece una sola vez. WhatsApp abrirá un chat por persona; debes enviar el mensaje tú mismo y confirmar aquí cuando lo hayas enviado.</p>
+    <p class="muted">Selecciona los contactos autorizados a recibir el aviso. Cada teléfono válido aparece una sola vez, aunque tenga varios números de rifa.</p>
+    <div class="panel" style="background:#111b14;padding:14px;margin:14px 0">
+      <h2 style="margin-bottom:8px">Lista de difusión de WhatsApp</h2>
+      <p class="muted" style="margin:0 0 12px">Exporta los contactos seleccionados a un archivo .vcf e impórtalos a tus contactos. Se guardarán con el prefijo RIFA. Después crea tu lista de difusión en WhatsApp y envía tu mensaje allí.</p>
+      <div class="notice-tools">
+        <button id="recipientSelectEvery" type="button" class="secondary" disabled>Marcar todos</button>
+        <button id="exportContacts" type="button" disabled>Exportar contactos (.vcf)</button>
+      </div>
+      <p id="exportStatus" class="notice" role="status" hidden></p>
+      <p class="muted" style="font-size:12px;margin-bottom:0">La exportación no envía mensajes ni confirma entregas. Para recibir una difusión, normalmente deben tener tu número guardado. El archivo contiene datos personales: consérvalo de forma privada.</p>
+    </div>
     <div class="toolbar">
       <input id="recipientSearch" placeholder="Buscar participante o teléfono">
       <select id="recipientFilter">
@@ -719,7 +729,7 @@ dialog::backdrop{background:#000a}
       <button id="sendNext" type="button">Abrir siguiente WhatsApp</button>
       <button id="confirmSent" type="button" class="secondary" disabled>Confirmar enviado</button>
     </div>
-    <p class="muted" style="font-size:12px">Los filtros solo cambian la lista visible. El botón siguiente recorre todos los contactos seleccionados. Si cambias el texto, se reinician las confirmaciones. El seguimiento dura mientras esta página esté abierta y no se envía nada automáticamente.</p>
+    <p class="muted" style="font-size:12px">Envío individual (opcional): se abre un chat por persona. Los filtros solo cambian la lista visible. El botón siguiente recorre todos los contactos seleccionados. Si cambias el texto, se reinician las confirmaciones. El seguimiento dura mientras esta página esté abierta y no se envía nada automáticamente.</p>
   </section>
 
   <dialog id="editDialog">
@@ -1461,6 +1471,9 @@ function visibleContacts(){
 function renderBroadcast(){
   if($('broadcastPanel').hidden)return;
   if(!rowsLoaded){
+    $('exportContacts').disabled=true;
+    $('recipientSelectEvery').disabled=true;
+    $('exportStatus').hidden=true;
     $('recipients').innerHTML='';
     $('recipientCount').textContent='Cargando contactos...';
     $('sendNext').disabled=true;
@@ -1479,6 +1492,9 @@ function renderBroadcast(){
   const ready=selectedList.length-sent;
   const canSend=!!$('broadcastMessage').value.trim();
   const invalid=makeGroups().filter(g=>!whatsappPhone(g.phone)).length;
+  $('exportContacts').disabled=selectedList.length===0;
+  $('recipientSelectEvery').disabled=all.length===0;
+  $('exportContacts').textContent='Exportar '+selectedList.length+' contacto'+(selectedList.length===1?'':'s')+' (.vcf)';
   $('recipientCount').textContent=selectedList.length+' seleccionados · '+(all.length-selectedList.length)+' excluidos · '+sent+' confirmados · '+ready+' por enviar'+(invalid?' · '+invalid+' participante(s) sin teléfono válido':'');
   $('recipients').innerHTML=view.map(c=>{
     const checked=chosenContacts.has(c.phone);
@@ -1506,6 +1522,66 @@ $('recipientClearSearch').onclick=()=>{$('recipientSearch').value='';$('recipien
 $('recipientSelectAll').onclick=()=>{if(!rowsLoaded)return;visibleContacts().forEach(c=>chosenContacts.add(c.phone));renderBroadcast()};
 $('recipientDeselect').onclick=()=>{if(!rowsLoaded)return;visibleContacts().forEach(c=>chosenContacts.delete(c.phone));renderBroadcast()};
 $('recipientDeselectAll').onclick=()=>{chosenContacts=new Set();renderBroadcast()};
+$('recipientSelectEvery').onclick=()=>{
+  if(!rowsLoaded)return;
+  chosenContacts=new Set(makeContacts().map(c=>c.phone));
+  renderBroadcast();
+};
+
+// Exportación local de vCard 3.0 (UTF-8); sin modificar Supabase.
+function vCardEscape(value){
+  return String(value??'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').trim();
+}
+function foldVCardLine(line){
+  const encoder=new TextEncoder();
+  const parts=[];
+  let part='',bytes=0;
+  for(const ch of line){
+    const size=encoder.encode(ch).length;
+    if(bytes+size>75){
+      parts.push(part);
+      part=' ';bytes=1;
+    }
+    part+=ch;bytes+=size;
+  }
+  parts.push(part);
+  return parts.join('\r\n');
+}
+function buildContactsVCard(contacts){
+  const seen=new Set(),cards=[];
+  for(const c of contacts){
+    if(!/^[1-9]\d{10,14}$/.test(c.phone)||seen.has(c.phone))continue;
+    seen.add(c.phone);
+    const name='RIFA - '+(vCardEscape([...new Set(c.names.map(n=>String(n??'').trim()).filter(Boolean))].join(' / '))||'Participante');
+    cards.push(['BEGIN:VCARD','VERSION:3.0','N:'+name+';;;;','FN:'+name,'TEL;TYPE=CELL,VOICE:+'+c.phone,'END:VCARD'].map(foldVCardLine).join('\r\n'));
+  }
+  return {data:cards.length?cards.join('\r\n')+'\r\n':'',count:cards.length};
+}
+$('exportContacts').onclick=()=>{
+  const status=$('exportStatus');
+  status.hidden=false;
+  if(!rowsLoaded||!chosenContacts){
+    status.textContent='Espera a que se carguen los contactos.';
+    return;
+  }
+  try{
+    const result=buildContactsVCard(makeContacts().filter(c=>chosenContacts.has(c.phone)));
+    if(!result.count){status.textContent='Selecciona al menos un contacto válido.';return}
+    const url=URL.createObjectURL(new Blob([result.data],{type:'text/vcard;charset=utf-8'}));
+    const link=document.createElement('a');
+    try{
+      link.href=url;link.download='contactos_rifas_master.vcf';
+      document.body.appendChild(link);
+      link.click();
+      status.textContent='Archivo preparado: '+result.count+' contacto'+(result.count===1?'':'s')+' sin teléfonos duplicados. Revisa tus descargas e importa el archivo .vcf a tus contactos.';
+    }finally{
+      link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+    }
+  }catch(error){
+    status.textContent='No se pudo preparar el archivo de contactos. Intenta nuevamente.';
+  }
+};
 $('recipients').onchange=e=>{
   const n=e.target.dataset.contact;
   if(!n||!rowsLoaded)return;
@@ -1547,6 +1623,10 @@ function resetParticipantUI(){
   chosenContacts=null;confirmedContacts.clear();openedContact=null;
   $('broadcastPanel').hidden=true;
   $('broadcastMessage').value=DEFAULT_NOTICE;
+  $('exportStatus').hidden=true;
+  $('exportStatus').textContent='';
+  $('exportContacts').disabled=true;
+  $('recipientSelectEvery').disabled=true;
   $('recipientSearch').value='';$('recipientFilter').value='all';
   $('recipients').innerHTML='';$('tickets').innerHTML='';
   for(const id of ['editDialog','deleteDialog'])if($(id).open)$(id).close();
